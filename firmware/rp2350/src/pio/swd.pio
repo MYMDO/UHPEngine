@@ -1,0 +1,229 @@
+; @file swd.pio
+; @brief SWD (Serial Wire Debug) PIO Program for UHPEngine
+; @version 1.0.0
+;
+; This PIO program implements ARM SWD protocol for debugging
+; Cortex-M microcontrollers. Supports up to 50MHz SWCLK.
+
+.program swd
+.side_set 1 opt pindirs
+
+; SWD Pin Layout:
+;   SWDIO = pin (bidirectional)
+;   SWCLK = side-set pin 0
+
+; SWD Packet Types
+;   0b100 = Write ABORT
+;   0b101 = Write, Ack OK
+;   0b110 = Read, Ack OK
+;   0b111 = Park line
+
+; ACK values
+;   0b001 = OK/FAULT
+;   0b010 = WAIT
+;   0b100 = ERR
+
+; Turnaround (TRN) happens before/after data phase
+
+pull   block                 ; Wait for first word
+
+; Start with Line Reset (50+ clocks with SWDIO high)
+line_reset:
+    set    y, 8             ; Counter for resets
+reset_loop:
+    set    pins, 1    [7] ; SWDIO high, idle
+    set    pins, 0          ; SWDIO = 0
+    jmp    y-- reset_loop
+
+; Send JTAG-to-SWD sequence
+jtag_to_swd:
+    ; 0x79E7 (reversed bits for SWD)
+    set    y, 16            ; 16 bits
+seq_loop:
+    out    pins, 1          ; Bit
+    set    pins, 1    [1] ; SWCLK high
+    set    pins, 0    [1] ; SWCLK low
+    jmp    y-- seq_loop
+
+; SWD Transaction
+swd_transaction:
+    ; Get operation word
+    pull   ifempty           ; Get packet request
+    out    x, 8            ; Lower 8 bits
+    
+    ; Send start bit (0)
+    out    pins, 1          ; Start = 0
+    set    pins, 1    [1] ; SWCLK high
+    set    pins, 0    [1] ; SWCLK low
+    
+    ; Send APnDP bit (bit 0)
+    out    pins, 0          ; APnDP = 0 (DP register)
+    set    pins, 1    [1] ; SWCLK high
+    set    pins, 0    [1] ; SWCLK low
+    
+    ; Send RnW bit (bit 1)
+    out    pins, 0          ; RnW = 0 (write)
+    set    pins, 1    [1] ; SWCLK high
+    set    pins, 0    [1] ; SWCLK low
+    
+    ; Send A[2:3] bits (bits 2-3)
+    out    pins, 0          ; A2
+    set    pins, 1    [1]
+    set    pins, 0    [1]
+    out    pins, 0          ; A3
+    set    pins, 1    [1]
+    set    pins, 0    [1]
+    
+    ; Send Parity bit
+    out    pins, 0          ; Parity
+    set    pins, 1    [1]
+    set    pins, 0    [1]
+    
+    ; Turnaround (1 clock)
+    set    pindirs, 0       ; SWDIO = input
+    set    pins, 0    [1] ; TRN
+    set    pins, 1    [1] ; SWCLK
+    set    pins, 0    [1]
+    
+    ; Read ACK (3 bits)
+    set    y, 3             ; 3 ACK bits
+ack_loop:
+    in     pins, 1          ; Read ACK bit
+    set    pins, 1    [1] ; SWCLK
+    set    pins, 0    [1]
+    jmp    y-- ack_loop
+    
+    ; Check if read or write
+    mov    y, x             ; Copy request
+    and    y, 2             ; Check RnW bit
+    jmp    y-- swd_write    ; If write, goto write
+    ; else continue to read
+    
+swd_read:
+    ; Turnaround before data read
+    set    pins, 0    [1] ; TRN
+    set    pins, 1    [1]
+    set    pins, 0    [1]
+    
+    ; Read 32 bits
+    set    y, 32            ; 32 data bits
+read_loop:
+    in     pins, 1          ; Read bit
+    set    pins, 1    [1] ; SWCLK
+    set    pins, 0    [1]
+    jmp    y-- read_loop
+    
+    ; Read parity
+    in     pins, 1
+    set    pins, 1    [1]
+    set    pins, 0    [1]
+    
+    ; Turnaround (drive SWDIO)
+    set    pindirs, 1
+    out    pins, 1          ; Park line
+    set    pins, 1    [1]
+    set    pins, 0    [1]
+    
+    push   block             ; Push 32-bit response
+    
+    jmp    swd_transaction
+
+swd_write:
+    ; Write 32 bits
+    out    y, 32           ; Get 32-bit data from FIFO
+    
+    set    y, 32            ; Bit counter
+write_loop:
+    out    pins, 1          ; Write bit
+    set    pins, 1    [1] ; SWCLK
+    set    pins, 0    [1]
+    jmp    y-- write_loop
+    
+    ; Write parity
+    out    pins, 0          ; Parity bit
+    set    pins, 1    [1]
+    set    pins, 0    [1]
+    
+    ; Turnaround (read turnaround)
+    set    pindirs, 0       ; SWDIO = input
+    out    pins, 1          ; Park
+    set    pins, 1    [1]
+    set    pins, 0    [1]
+    set    pins, 1    [1]
+    set    pins, 0    [1]
+    
+    ; Turnaround (drive SWDIO)
+    set    pindirs, 1
+    out    pins, 1          ; Park
+    set    pins, 1    [1]
+    set    pins, 0    [1]
+    
+    jmp    swd_transaction
+
+
+; Fast SWD with pre-computed sequences
+.program swd_fast
+.side_set 1 opt pindirs
+
+; Optimized for single-word transactions
+; Input FIFO: [7:0]=request, [39:8]=data (for writes)
+
+pull   ifempty           ; Get request
+out    x, 8            ; Lower byte to X
+
+; Start bit
+out    pins, 0   [1] ; 0
+set    pins, 1         ; SWCLK
+set    pins, 0
+
+; APnDP, RnW, A[2:3]
+out    pins, 0   [1] ; AP=0
+out    pins, 0   [1] ; RnW=0
+out    pins, 0   [1] ; A2
+out    pins, 0   [1] ; A3
+
+; Parity
+out    pins, 0   [1] ; Parity=0
+set    pins, 1         ; SWCLK
+set    pins, 0
+
+; TRN
+set    pindirs, 0   [1] ; Input mode
+set    pins, 0   [1]
+set    pins, 1         ; SWCLK
+set    pins, 0
+
+; Read ACK
+in     pins, 1   [1] ; ACK
+set    pins, 1
+set    pins, 0
+
+; TRN
+set    pins, 0   [1]
+set    pins, 1
+set    pins, 0
+
+; Switch to output for write
+set    pindirs, 1
+
+; Write 32 bits
+out    y, 32          ; Get data
+
+write_bits:
+    out    pins, 1   [1] ; Data bit
+    set    pins, 1         ; SWCLK
+    set    pins, 0
+    jmp    y-- write_bits
+
+; Parity
+out    pins, 0   [1] ; Parity
+set    pins, 1
+set    pins, 0
+
+; Park
+set    pindirs, 1
+out    pins, 1   [1]
+set    pins, 1
+set    pins, 0
+
+jmp    swd_fast

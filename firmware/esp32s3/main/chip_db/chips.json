@@ -1,0 +1,364 @@
+{
+  "chip_db_version": "1.0.0",
+  "last_updated": "2026-03-31",
+  "source": "https://github.com/uhpe/uhpe-chipdb",
+  
+  "chips": [
+    {
+      "id": "w25q128jvs",
+      "name": "W25Q128JVSIQ",
+      "manufacturer": "Winbond",
+      "type": "SPI NOR Flash",
+      "package": "SOIC-8",
+      
+      "identification": {
+        "jedec_id": "EF4018",
+        "alt_ids": ["EF7018"],
+        "unique_id": false
+      },
+      
+      "voltage": {
+        "vcc_min_mv": 2700,
+        "vcc_max_mv": 3600,
+        "vpp_required": false
+      },
+      
+      "geometry": {
+        "size_bytes": 16777216,
+        "page_size": 256,
+        "sector_size": 4096,
+        "block_size": 65536
+      },
+      
+      "timings": {
+        "tRES1_us": 30,
+        "page_write_us": 3000,
+        "sector_erase_us": 400000,
+        "block_erase_64k_us": 2000000,
+        "chip_erase_ms": 30000
+      },
+      
+      "commands": {
+        "read": "0x03",
+        "fast_read": "0x0B",
+        "page_program": "0x02",
+        "sector_erase": "0x20",
+        "block_erase_64k": "0xD8",
+        "chip_erase": "0xC7",
+        "read_status": "0x05",
+        "write_enable": "0x06",
+        "read_id": "0x9F"
+      }
+    },
+    
+    {
+      "id": "w25q64jvs",
+      "name": "W25Q64JVSIQ",
+      "manufacturer": "Winbond",
+      "type": "SPI NOR Flash",
+      "package": "SOIC-8",
+      
+      "identification": {
+        "jedec_id": "EF4017",
+        "alt_ids": [],
+        "unique_id": false
+      },
+      
+      "voltage": {
+        "vcc_min_mv": 2700,
+        "vcc_max_mv": 3600,
+        "vpp_required": false
+      },
+      
+      "geometry": {
+        "size_bytes": 8388608,
+        "page_size": 256,
+        "sector_size": 4096,
+        "block_size": 65536
+      }
+    },
+    
+    {
+      "id": "w25q32jvs",
+      "name": "W25Q32JVSIQ",
+      "manufacturer": "Winbond",
+      "type": "SPI NOR Flash",
+      "package": "SOIC-8",
+      
+      "identification": {
+        "jedec_id": "EF4016",
+        "alt_ids": [],
+        "unique_id": false
+      },
+      
+      "voltage": {
+        "vcc_min_mv": 2700,
+        "vcc_max_mv": 3600,
+        "vpp_required": false
+      },
+      
+      "geometry": {
+        "size_bytes": 4194304,
+        "page_size": 256,
+        "sector_size": 4096,
+        "block_size": 65536
+      }
+    },
+    
+    {
+      "id": "mt25q128",
+      "name": "MT25Q128ABA1EW9",
+      "manufacturer": "Micron",
+      "type": "SPI NOR Flash",
+      "package": "SOIC-8",
+      
+      "identification": {
+        "jedec_id": "20BA18",
+        "alt_ids": [],
+        "unique_id": true
+      },
+      
+      "voltage": {
+        "vcc_min_mv": 2700,
+        "vcc_max_mv": 3600,
+        "vpp_required": false
+      },
+      
+      "geometry": {
+        "size_bytes": 16777216,
+        "page_size": 256,
+        "sector_size": 4096,
+        "block_size": 65536
+      }
+    },
+    
+    {
+      "id": "mx25r6435f",
+      "name": "MX25R6435F",
+      "manufacturer": "Macronix",
+      "type": "SPI NOR Flash",
+      "package": "SOIC-8",
+      
+      "identification": {
+        "jedec_id": "C22817",
+        "alt_ids": [],
+        "unique_id": false
+      },
+      
+      "voltage": {
+        "vcc_min_mv": 2700,
+        "vcc_max_mv": 3600,
+        "vpp_required": false
+      },
+      
+      "geometry": {
+        "size_bytes": 8388608,
+        "page_size": 256,
+        "sector_size": 4096,
+        "block_size": 65536
+      }
+    },
+    
+    {
+      "id": "24lc256",
+      "name": "24LC256",
+      "manufacturer": "Microchip",
+      "type": "I2C EEPROM",
+      "package": "DIP-8/SOIC-8",
+      
+      "identification": {
+        "device_id": "0x50-0x57",
+        "address_range": "0x50-0x57 (A0-A2 pins)"
+      },
+      
+      "voltage": {
+        "vcc_min_mv": 2000,
+        "vcc_max_mv": 5500,
+        "vpp_required": false
+      },
+      
+      "geometry": {
+        "size_bytes": 32768,
+        "page_size": 64,
+        "endurance_cycles": 1000000
+      },
+      
+      "timings": {
+        "write_cycle_ms": 5
+      }
+    },
+    
+    {
+      "id": "24lc1025",
+      "name": "24LC1025",
+      "manufacturer": "Microchip",
+      "type": "I2C EEPROM",
+      "package": "DIP-8/SOIC-8",
+      
+      "identification": {
+        "device_id": "0x50-0x57",
+        "address_range": "0x50-0x57 (A0-A2 pins)"
+      },
+      
+      "voltage": {
+        "vcc_min_mv": 2000,
+        "vcc_max_mv": 5500,
+        "vpp_required": false
+      },
+      
+      "geometry": {
+        "size_bytes": 131072,
+        "page_size": 128,
+        "endurance_cycles": 10000000
+      }
+    },
+    
+    {
+      "id": "stm32f103c8",
+      "name": "STM32F103C8T6",
+      "manufacturer": "STMicroelectronics",
+      "type": "ARM Cortex-M3 MCU",
+      "package": "LQFP-48",
+      
+      "identification": {
+        "debug_id": "0x4BA00477",
+        "chip_id": "0x0410"
+      },
+      
+      "voltage": {
+        "vcc_min_mv": 2000,
+        "vcc_max_mv": 3600,
+        "vpp_required": false
+      },
+      
+      "memory": {
+        "flash_bytes": 65536,
+        "sram_bytes": 20480
+      },
+      
+      "debug": {
+        "interface": "SWD",
+        "protocol_version": "1.1",
+        "core_type": "M3"
+      }
+    },
+    
+    {
+      "id": "stm32f401cc",
+      "name": "STM32F401CCU6",
+      "manufacturer": "STMicroelectronics",
+      "type": "ARM Cortex-M4 MCU",
+      "package": "UFQFPN-48",
+      
+      "identification": {
+        "debug_id": "0x4BA00477",
+        "chip_id": "0x0430"
+      },
+      
+      "voltage": {
+        "vcc_min_mv": 1700,
+        "vcc_max_mv": 3600,
+        "vpp_required": false
+      },
+      
+      "memory": {
+        "flash_bytes": 262144,
+        "sram_bytes": 98304
+      },
+      
+      "debug": {
+        "interface": "SWD",
+        "protocol_version": "1.1",
+        "core_type": "M4"
+      }
+    },
+    
+    {
+      "id": "rp2040",
+      "name": "RP2040",
+      "manufacturer": "Raspberry Pi",
+      "type": "ARM Cortex-M0+ MCU",
+      "package": "QFN-56",
+      
+      "identification": {
+        "debug_id": "0x01002927",
+        "chip_id": "0x0000"
+      },
+      
+      "voltage": {
+        "vcc_min_mv": 1000,
+        "vcc_max_mv": 3300,
+        "vpp_required": false
+      },
+      
+      "memory": {
+        "flash_bytes": 0,
+        "sram_bytes": 264192
+      },
+      
+      "debug": {
+        "interface": "SWD",
+        "protocol_version": "1.1",
+        "core_type": "M0+"
+      }
+    }
+  ],
+  
+  "adapters": [
+    {
+      "id": "soic8_clip",
+      "name": "SOIC-8 Test Clip",
+      "pins": 8,
+      "connection": "Pomona 5250 or CW Microclip",
+      "pin_mapping": {
+        "1": {"name": "CS", "function": "DATA"},
+        "2": {"name": "MISO", "function": "DATA"},
+        "3": {"name": "WP", "function": "DATA"},
+        "4": {"name": "GND", "function": "GND"},
+        "5": {"name": "MOSI", "function": "DATA"},
+        "6": {"name": "SCK", "function": "DATA"},
+        "7": {"name": "HOLD", "function": "DATA"},
+        "8": {"name": "VCC", "function": "VCC"}
+      }
+    },
+    
+    {
+      "id": "sop16_2mm",
+      "name": "SOP-16 2mm Adapter",
+      "pins": 16,
+      "connection": "2.54mm pin header",
+      "pin_mapping": {
+        "1": {"name": "SIO0", "function": "DATA"},
+        "2": {"name": "SIO1", "function": "DATA"},
+        "3": {"name": "WP", "function": "DATA"},
+        "4": {"name": "GND", "function": "GND"},
+        "5": {"name": "SIO2", "function": "DATA"},
+        "6": {"name": "SIO3", "function": "DATA"},
+        "7": {"name": "NC", "function": "HI-Z"},
+        "8": {"name": "VCC", "function": "VCC"},
+        "16": {"name": "CS", "function": "DATA"},
+        "15": {"name": "GND", "function": "GND"},
+        "14": {"name": "CLK", "function": "DATA"}
+      }
+    },
+    
+    {
+      "id": "jtag_20pin",
+      "name": "JTAG/SWD 20-pin Adapter",
+      "pins": 20,
+      "standard": "ARM JTAG 2x10 2.54mm",
+      "pin_mapping": {
+        "1": {"name": "VTref", "function": "INPUT"},
+        "2": {"name": "VCC", "function": "VCC"},
+        "3": {"name": "TRST", "function": "DATA"},
+        "4": {"name": "GND", "function": "GND"},
+        "5": {"name": "TDI", "function": "DATA"},
+        "7": {"name": "TMS", "function": "DATA"},
+        "9": {"name": "TCK", "function": "DATA"},
+        "13": {"name": "TDO", "function": "DATA"},
+        "15": {"name": "RST", "function": "DATA"},
+        "4,6,8,10,12,14,16,18,20": {"name": "GND", "function": "GND"}
+      }
+    }
+  ]
+}

@@ -1,0 +1,174 @@
+# UHPEngine ESP-IDF Configuration
+# Kconfig for UHPEngine component
+
+menu "UHPEngine Configuration"
+
+    config UHPE_APP_VERSION
+        string "Application version"
+        default "1.0.0"
+        help
+            UHPEngine firmware version string
+
+    menu "Parallel Bus Configuration"
+        config UHPE_PARALLEL_BUS_ENABLED
+            bool "Enable Parallel Bus"
+            default y
+            help
+                Enable parallel bus communication between ESP32 and RP2350
+
+        config UHPE_PARALLEL_BUS_FREQ_HZ
+            int "Bus frequency"
+            default 20000000
+            range 1000000 50000000
+            help
+                Parallel bus frequency in Hz (1-50 MHz)
+
+        config UHPE_PARALLEL_BUS_GPIO_START
+            int "Data GPIO start"
+            default 0
+            range 0 32
+            help
+                Starting GPIO number for data bus
+    endmenu
+
+    menu "Safety System"
+        config UHPE_SAFETY_ENABLED
+            bool "Enable Safety System"
+            default y
+            help
+                Enable hardware safety monitoring
+
+        config UHPE_SAFETY_CHECK_INTERVAL_MS
+            int "Safety check interval (ms)"
+            default 100
+            range 10 1000
+            help
+                Interval between safety checks
+
+        config UHPE_SAFETY_MAX_CURRENT_MA
+            int "Maximum current (mA)"
+            default 500
+            range 100 2000
+            help
+                Maximum allowed current in mA
+
+        config UHPE_SAFETY_SHORT_THRESHOLD_MA
+            int "Short circuit threshold (mA)"
+            default 600
+            range 200 3000
+            help
+                Current threshold for short circuit detection
+    endmenu
+
+    menu "Power Management"
+        config UHPE_POWER_VCC_MIN_MV
+            int "Minimum VCC (mV)"
+            default 1200
+            help
+                Minimum programmable VCC voltage
+
+        config UHPE_POWER_VCC_MAX_MV
+            int "Maximum VCC (mV)"
+            default 5500
+            help
+                Maximum programmable VCC voltage
+
+        config UHPE_POWER_VPP_MV
+            int "VPP voltage (mV)"
+            default 12000
+            help
+                VPP programming voltage for EPROM
+    endmenu
+
+    menu "Web Server"
+        config UHPE_WEB_SERVER_ENABLED
+            bool "Enable Web Server"
+            default y
+            help
+                Enable embedded web interface
+
+        config UHPE_WEB_SERVER_PORT
+            int "Web server port"
+            default 80
+            range 80 65535
+            help
+                HTTP server port number
+    endmenu
+
+    menu "WiFi Configuration"
+        config UHPE_WIFI_ENABLED
+            bool "Enable WiFi"
+            default y
+            help
+                Enable WiFi connectivity
+
+        config UHPE_WIFI_MODE_AP
+            bool "Access Point mode"
+            default y
+            help
+                Start as WiFi Access Point
+
+        config UHPE_WIFI_SSID
+            string "WiFi SSID"
+            default "UHPEngine"
+            help
+                WiFi network name
+
+        config UHPE_WIFI_PASSWORD
+            string "WiFi Password"
+            default "uhpe12345"
+            help
+                WiFi password (min 8 chars)
+    endmenu
+
+    menu "OTA Updates"
+        config UHPE_OTA_ENABLED
+            bool "Enable OTA Updates"
+            default y
+            help
+                Enable over-the-air firmware updates
+
+        config UHPE_OTA_GITHUB_OWNER
+            string "GitHub owner"
+            default "uhpe"
+            help
+                GitHub repository owner
+
+        config UHPE_OTA_GITHUB_REPO
+            string "GitHub repository"
+            default "uhpe-firmware"
+            help
+                GitHub repository name
+    endmenu
+
+    menu "Chip Database"
+        config UHPE_CHIP_DB_COUNT
+            int "Maximum chips in database"
+            default 1024
+            range 100 10000
+            help
+                Maximum number of chips in database
+
+        config UHPE_CHIP_DB_AUTO_UPDATE
+            bool "Auto-update from GitHub"
+            default y
+            help
+                Automatically update chip database from GitHub
+    endmenu
+
+    menu "Debug Interface"
+        config UHPE_DEBUG_ENABLED
+            bool "Enable Debug Interface"
+            default y
+            help
+                Enable GDB-compatible debug interface
+
+        config UHPE_DEBUG_PORT
+            int "Debug server port"
+            default 3333
+            range 1024 65535
+            help
+                GDB RSP server port
+    endmenu
+
+endmenu

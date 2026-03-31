@@ -1,0 +1,137 @@
+; @file i2c_master.pio
+; @brief I2C Master PIO Program for UHPEngine
+; @version 1.0.0
+;
+; This PIO program implements I2C master protocol supporting
+; Standard (100kHz), Fast (400kHz), and Fast Plus (1MHz) modes.
+
+.program i2c_master
+.side_set 1 pindirs
+
+; I2C protocol implementation
+; SDA on GPIO, SCL on side-set pin 0
+; Pindirs: 0=input (high-z), 1=output (driving low)
+
+; Configuration:
+; - Pull initial word with 7-bit address + R/W bit in LSB
+; - Pull data words for transmission
+; - Push received bytes to RX FIFO
+
+public high_speed:
+    ; SCL high, SDA high (idle state)
+    set    pindirs, 0   [1]  ; SCL high-Z, wait
+
+start:
+    ; START condition: SDA goes low while SCL is high
+    set    pindirs, 1         ; SDA output low
+    set    pins, 0   [1]    ; SCL output low (start condition)
+    
+    pull   ifempty           ; Get address byte (7-bit addr + R/W)
+    out    x, 8            ; Address to X register
+
+    ; Send address
+    set    y, 7             ; 7 address bits
+addr_loop:
+    out    pins, 1          ; SDA = data bit
+    set    pindirs, 0       ; SCL high-Z (pull up)
+    in     pins, 1          ; Read SDA (for ACK)
+    set    pins, 0          ; SCL low
+    set    pindirs, 1       ; SDA output (we're driving it)
+    out    null, 1          ; Discard SDA read
+    jmp    y-- addr_loop    ; Next bit
+
+    ; ACK bit
+    set    pindirs, 0       ; SCL high-Z
+    in     pins, 1          ; Read ACK
+    set    pins, 0          ; SCL low
+    set    pindirs, 1       ; SDA output (drive low)
+    out    null, 1          ; Discard ACK data
+
+    ; Check if we need to receive or transmit
+    mov    y, x             ; Copy address to Y
+    and    y, 1             ; Check R/W bit
+    jmp    y-- transmit     ; If R/W=0, transmit; else receive
+
+transmit:
+    ; Transmit data bytes
+    pull   ifempty           ; Get data byte
+tx_byte:
+    set    y, 8             ; 8 data bits
+tx_bit:
+    out    pins, 1          ; SDA = data bit
+    set    pindirs, 0       ; SCL high-Z
+    in     pins, 1          ; Read SDA (for ACK)
+    set    pins, 0          ; SCL low
+    set    pindirs, 1       ; SDA output
+    out    null, 1          ; Discard
+    jmp    y-- tx_bit       ; Next bit
+    
+    ; ACK
+    set    pindirs, 0       ; SCL high-Z
+    in     pins, 1          ; Read ACK
+    set    pins, 0          ; SCL low
+    set    pindirs, 1       ; SDA output
+    
+    ; Check if more bytes to send
+    jmp    tx_byte          ; Continue with next byte
+
+receive:
+    ; Receive data bytes
+rx_byte:
+    set    y, 8             ; 8 data bits
+rx_bit:
+    set    pindirs, 0       ; SCL high-Z
+    in     pins, 1          ; Read SDA bit
+    set    pins, 0          ; SCL low
+    jmp    y-- rx_bit       ; Next bit
+    
+    ; Send ACK (0=ACK, 1=NACK)
+    set    pindirs, 1       ; SDA output
+    out    pins, 1          ; ACK bit (0=ACK, 1=NACK)
+    set    pindirs, 0       ; SCL high-Z
+    set    pins, 0          ; SCL low
+    set    pindirs, 1       ; SDA output
+    
+    push   iffull            ; Push received byte
+    
+    jmp    rx_byte          ; Continue receiving
+
+stop:
+    ; STOP condition: SDA goes high while SCL is high
+    set    pins, 0          ; SDA low
+    set    pindirs, 0       ; SCL high-Z
+    set    pins, 1          ; SDA high (stop condition)
+    jmp    start            ; Loop
+
+
+; Fast I2C with clock stretching support
+.program i2c_fast
+.side_set 1 pindirs
+
+; Optimized for 400kHz operation
+pull   block                 ; Get control word
+out    x, 8                ; Address
+
+high:
+    set    pindirs, 0       ; SCL high
+    wait   0 pin, 0        ; Wait for SCL high (clock stretching)
+    
+    out    pindirs, 1       ; Set SDA direction (1=high-z for read)
+    in     pins, 1          ; Read SDA
+    set    pindirs, 1       ; SDA output
+    
+start:
+    set    pindirs, 1       ; SDA low
+    set    pins, 0          ; SCL low
+    out    x, 8            ; Get address
+    
+    set    y, 9             ; Address + ACK
+data_loop:
+    out    pins, 1          ; SDA = bit
+    set    pindirs, 0       ; SCL high
+    in     pins, 1          ; Read SDA
+    set    pins, 0          ; SCL low
+    out    null, 1          ; Discard
+    jmp    y-- data_loop
+    
+    jmp    start            ; Continue

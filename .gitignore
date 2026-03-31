@@ -1,0 +1,57 @@
+# Build output
+build/
+build_esp32s3/
+build_rp2350/
+cmake_build/
+Dependencies/
+
+# ESP-IDF
+.sdk/
+esp-idf/
+dependencies/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pio/
+.pioenvs/
+.piolibdeps/
+.vscode/
+
+# IDE
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Logs
+*.log
+
+# Binary files
+*.bin
+*.elf
+*.hex
+*.uf2
+
+# Temporary files
+*.tmp
+*.bak
+*.orig
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+*.cmake
+
+# Kconfig
+*.defconfig
+idf.cmake
+tools/
+
+# Documentation builds
+docs/_build/
+site/

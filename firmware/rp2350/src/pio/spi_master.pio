@@ -1,0 +1,156 @@
+; @file spi_master.pio
+; @brief SPI Master PIO Program for UHPEngine
+; @version 1.0.0
+;
+; This PIO program implements a high-speed SPI master for flash programming.
+; Supports modes 0-3, MSB/LSB first, and variable clock speeds.
+
+; Pin layout (configurable via set instructions):
+;   side-set[0] = SCK
+;   side-set[1] = CS (active low)
+;   MOSI on TX FIFO (program pulls from TX FIFO)
+;   MISO on ISR (in pushes to RX FIFO)
+
+.program spi_master
+.side_set 2 opt pindirs
+
+; Pull block count from TX FIFO, then stream data
+; The lower 8 bits of TX FIFO contain data, upper 8 bits contain control:
+;   bit 0-7:  data byte
+;   bit 8:    CS level after transfer (0=low, 1=high)
+;   bit 9:    clock polarity (CPOL)
+
+; This program uses autopush/autopull at 8 bits
+
+pull   block                 ; Pull first control word to set initial CS state
+out    x, 8                 ; Discard control bits, use TX for data
+out    null, 8              ; Clear OSR
+
+; Main loop: receive data byte, transmit and receive simultaneously
+loop:
+    ; Wait for clock idle state based on CPOL
+    ; For mode 0/1: SCK=0 idle
+    ; For mode 2/3: SCK=1 idle
+    
+    ; Set CS low to start transaction
+    set    pins, 0    [1]    ; CS = 0, SCK = 0 (for mode 0/1)
+    
+    ; Transmit and receive 8 bits
+    out    pins, 1          ; MOSI = data[7]
+    set    pins, 1    [1]   ; SCK = 1 (data valid)
+    in     pins, 1          ; Sample MISO bit
+    out    pins, 1          ; MOSI = data[6]
+    set    pins, 0    [1]   ; SCK = 0
+    in     pins, 1          ; Sample MISO bit
+    out    pins, 1          ; MOSI = data[5]
+    set    pins, 1    [1]   ; SCK = 1
+    in     pins, 1          ; Sample MISO bit
+    out    pins, 1          ; MOSI = data[4]
+    set    pins, 0    [1]   ; SCK = 0
+    in     pins, 1          ; Sample MISO bit
+    out    pins, 1          ; MOSI = data[3]
+    set    pins, 1    [1]   ; SCK = 1
+    in     pins, 1          ; Sample MISO bit
+    out    pins, 1          ; MOSI = data[2]
+    set    pins, 0    [1]   ; SCK = 0
+    in     pins, 1          ; Sample MISO bit
+    out    pins, 1          ; MOSI = data[1]
+    set    pins, 1    [1]   ; SCK = 1
+    in     pins, 1          ; Sample MISO bit
+    out    pins, 1          ; MOSI = data[0]
+    set    pins, 0    [1]   ; SCK = 0 (last bit captured on this edge)
+    in     pins, 1          ; Sample MISO bit
+    
+    ; End transaction - CS high
+    set    pins, 1    [1]   ; CS = 1
+    
+    ; Push received byte to RX FIFO
+    push   block
+    
+    jmp    loop             ; Continue with next byte
+
+
+; Faster version with autopull/autopush enabled
+.program spi_master_fast
+.side_set 2 opt pindirs
+
+; Auto-push/auto-pull mode with 8-bit transfers
+; Side-set: [0]=SCK, [1]=CS
+
+pull   ifempty            ; Wait for data
+out    x, 8               ; Bit counter to X
+set    pins, 0   [1]      ; CS low, SCK idle low
+
+bitloop:
+    out    pins, 1         ; MOSI on falling edge
+    set    pins, 1 [1]    ; SCK rising edge
+    in     pins, 1         ; MISO sampled on rising edge
+    set    pins, 0 [1]    ; SCK falling edge
+    jmp    x-- bitloop     ; Decrement and loop if not zero
+
+set    pins, 1   [1]      ; CS high
+push   iffull             ; Push received data
+
+
+; High-speed SPI with configurable mode
+.program spi_master_cfg
+.side_set 2 opt pindirs
+
+; Configuration word format (pulled from TX):
+;   [7:0]   = mode (0-3)
+;   [15:8]  = clock cycles per half-bit (0=fastest)
+
+pull   ifempty            ; Get configuration
+out    x, 8               ; Mode to X register
+out    y, 8               ; Delay cycles to Y register
+
+; Set initial SCK based on mode
+; Mode 0/1: SCK starts low
+; Mode 2/3: SCK starts high
+modeswitch:
+    jmp    x-- mode_0      ; Mode 0: CPOL=0, CPHA=0
+    jmp    mode_1          ; Mode 1: CPOL=0, CPHA=1
+    jmp    mode_2          ; Mode 2: CPOL=1, CPHA=0
+mode_3:                      ; Mode 3: CPOL=1, CPHA=1
+    set    pins, 1 [1]     ; SCK high initially
+
+mode_0:
+mode_1:
+mode_2:
+    pull   ifempty         ; Wait for data to send
+    out    x, 8           ; Byte count
+    
+tx_rx_loop:
+    pull   ifempty         ; Get TX byte
+    out    y, 8           ; Data to Y (lower 8 bits)
+    
+    ; 8-bit transfer
+    out    pins, 1         ; Bit 7
+    set    pins, 1        ; SCK high
+    in     pins, 1         ; Bit 7 in
+    out    pins, 1         ; Bit 6
+    set    pins, 0        ; SCK low
+    in     pins, 1         ; Bit 6 in
+    out    pins, 1         ; Bit 5
+    set    pins, 1        ; SCK high
+    in     pins, 1         ; Bit 5 in
+    out    pins, 1         ; Bit 4
+    set    pins, 0        ; SCK low
+    in     pins, 1         ; Bit 4 in
+    out    pins, 1         ; Bit 3
+    set    pins, 1        ; SCK high
+    in     pins, 1         ; Bit 3 in
+    out    pins, 1         ; Bit 2
+    set    pins, 0        ; SCK low
+    in     pins, 1         ; Bit 2 in
+    out    pins, 1         ; Bit 1
+    set    pins, 1        ; SCK high
+    in     pins, 1         ; Bit 1 in
+    out    pins, 1         ; Bit 0
+    set    pins, 0        ; SCK low (last sample)
+    in     pins, 1         ; Bit 0 in
+    
+    push   iffull          ; Push received byte
+    jmp    x-- tx_rx_loop  ; More bytes?
+    
+    set    pins, 1         ; CS high

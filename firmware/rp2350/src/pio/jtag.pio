@@ -1,0 +1,169 @@
+; @file jtag.pio
+; @brief JTAG TAP State Machine PIO Program for UHPEngine
+; @version 1.0.0
+;
+; This PIO program implements JTAG protocol with TAP state machine.
+; Supports JTAG 2.0 with up to 25MHz TCK.
+
+.program jtag
+.side_set 1 opt pindirs
+
+; JTAG Pin Layout:
+;   TMS = pin (program input/output)
+;   TDO = program output (to TX FIFO)
+;   TDI = program input (from RX FIFO)
+;   TCK = side-set pin 0
+
+; TAP State Machine States
+; .wrap_target
+; Reset state
+reset:
+    set    pindirs, 1    [1] ; TMS output, idle
+    set    pins, 1          ; TMS = 1
+    out    x, 1             ; Discard (just for clocking)
+    jmp    reset            ; Stay in reset until TMS=0
+
+idle:
+    out    x, 1             ; Get TMS
+    jmp    x-- idle         ; If TMS=0, stay in idle
+    jmp    select_dr        ; If TMS=1, go to select DR
+
+select_dr:
+    out    x, 1             ; Get TMS
+    jmp    x-- capture_dr   ; If TMS=0, go to capture DR
+    jmp    select_ir        ; If TMS=1, go to select IR
+
+select_ir:
+    out    x, 1             ; Get TMS
+    jmp    x-- capture_ir   ; If TMS=0, go to capture IR
+    jmp    reset            ; If TMS=1, go to reset
+
+capture_dr:
+    in    pins, 1           ; Capture DR (read TDO)
+    out    x, 1             ; Get TMS
+    jmp    x-- shift_dr     ; If TMS=0, go to shift DR
+    jmp    exit1_dr         ; If TMS=1, go to exit1 DR
+
+capture_ir:
+    in    pins, 1           ; Capture IR (read TDO)
+    out    x, 1             ; Get TMS
+    jmp    x-- shift_ir     ; If TMS=0, go to shift IR
+    jmp    exit1_ir         ; If TMS=1, go to exit1 IR
+
+shift_dr:
+    out    pins, 1          ; TDI = output bit
+    set    pins, 1    [1] ; TCK = 1 (capture on rising edge)
+    in     pins, 1          ; TDO = input bit (shift in)
+    set    pins, 0    [1] ; TCK = 0
+    out    x, 1             ; Get TMS
+    jmp    x-- shift_dr     ; If TMS=0, stay in shift DR
+    jmp    exit1_dr         ; If TMS=1, go to exit1 DR
+
+shift_ir:
+    out    pins, 1          ; TDI = output bit
+    set    pins, 1    [1] ; TCK = 1
+    in     pins, 1          ; TDO = input bit
+    set    pins, 0    [1] ; TCK = 0
+    out    x, 1             ; Get TMS
+    jmp    x-- shift_ir     ; If TMS=0, stay in shift IR
+    jmp    exit1_ir         ; If TMS=1, go to exit1 IR
+
+exit1_dr:
+    out    x, 1             ; Get TMS
+    jmp    x-- pause_dr     ; If TMS=0, go to pause DR
+    jmp    update_dr        ; If TMS=1, go to update DR
+
+exit1_ir:
+    out    x, 1             ; Get TMS
+    jmp    x-- pause_ir     ; If TMS=0, go to pause IR
+    jmp    update_ir        ; If TMS=1, go to update IR
+
+pause_dr:
+    out    x, 1             ; Get TMS
+    jmp    x-- pause_dr     ; If TMS=0, stay in pause DR
+    jmp    exit2_dr         ; If TMS=1, go to exit2 DR
+
+pause_ir:
+    out    x, 1             ; Get TMS
+    jmp    x-- pause_ir     ; If TMS=0, stay in pause IR
+    jmp    exit2_ir         ; If TMS=1, go to exit2 IR
+
+exit2_dr:
+    out    x, 1             ; Get TMS
+    jmp    x-- shift_dr     ; If TMS=0, go to shift DR
+    jmp    update_dr        ; If TMS=1, go to update DR
+
+exit2_ir:
+    out    x, 1             ; Get TMS
+    jmp    x-- shift_ir     ; If TMS=0, go to shift IR
+    jmp    update_ir        ; If TMS=1, go to update IR
+
+update_dr:
+    out    x, 1             ; Get TMS (and discard, this is update edge)
+    out    x, 1             ; Get TMS for next state
+    jmp    x-- idle         ; If TMS=0, go to idle
+    jmp    select_dr        ; If TMS=1, go to select DR
+
+update_ir:
+    out    x, 1             ; Get TMS (update edge)
+    out    x, 1             ; Get TMS for next state
+    jmp    x-- idle         ; If TMS=0, go to idle
+    jmp    select_dr        ; If TMS=1, go to select DR
+; .wrap
+
+
+; Fast JTAG with fixed TMS sequences
+.program jtag_fast
+.side_set 1 opt pindirs
+
+; Pre-configured TMS sequences for common operations
+
+; Shift DR with configurable bit count
+; Input: X = bit count, data on FIFO
+shift_dr_fast:
+    set    y, 0             ; Bit counter = 0
+shift_dr_loop:
+    out    pins, 1          ; TDI bit
+    set    pins, 1    [1] ; TCK high
+    in     pins, 1          ; Sample TDO
+    set    pins, 0    [1] ; TCK low
+    jmp    y++, shift_dr_loop ; Loop until X bits
+    
+    ; Update DR
+    set    pins, 1          ; TMS = 1
+    set    pins, 1    [1] ; TCK high (update edge)
+    set    pins, 0    [1] ; TCK low
+    set    pins, 0          ; TMS = 0
+    
+    push   iffull            ; Push received data
+    jmp    shift_dr_fast    ; Loop
+
+; Shift IR with configurable bit count
+shift_ir_fast:
+    ; Enter Shift-IR
+    set    pins, 1          ; TMS=1
+    set    pins, 1    [1] ; TCK high
+    set    pins, 0    [1] ; TCK low
+    set    pins, 1          ; TMS=1
+    set    pins, 1    [1] ; TCK high
+    set    pins, 0    [1] ; TCK low
+    set    pins, 0          ; TMS=0
+    set    pins, 1    [1] ; TCK high (capture)
+    set    pins, 0    [1] ; TCK low
+    
+    set    y, 0             ; Bit counter
+shift_ir_loop:
+    out    pins, 1          ; TDI bit
+    set    pins, 1    [1] ; TCK high
+    in     pins, 1          ; Sample TDO
+    set    pins, 0    [1] ; TCK low
+    jmp    y++, shift_ir_loop
+    
+    ; Update IR
+    set    pins, 1          ; TMS = 1
+    set    pins, 1    [1] ; TCK high
+    set    pins, 0    [1] ; TCK low
+    set    pins, 0          ; TMS = 0
+    
+    push   iffull
+    jmp    shift_ir_fast
