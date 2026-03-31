@@ -1,80 +1,95 @@
 # UHPEngine - Universal Hardware Programmer Engine
 
-## Overview
+<p align="center">
+  <img src="https://img.shields.io/badge/ESP32--S3-✓-blue?style=for-the-badge" alt="ESP32-S3">
+  <img src="https://img.shields.io/badge/RP2350-PIO-✓-orange?style=for-the-badge" alt="RP2350">
+  <img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="License">
+  <img src="https://img.shields.io/badge/Version-1.0.0-blue?style=for-the-badge" alt="Version">
+</p>
 
-**UHPEngine** is an open-source, modular, high-performance universal hardware programmer designed for maximum versatility, safety, and accessibility. It combines the power of ESP32-S3 and RP2350 microcontrollers to create a professional-grade programming tool.
+<p align="center">
+  <strong>Open-source, modular, high-performance universal hardware programmer</strong><br>
+  ESP32-S3 Master Controller + RP2350 PIO Engine
+</p>
 
-## Key Features
+<p align="center">
+  <a href="https://github.com/MYMDO/UHPEngine/releases">
+    <img src="https://img.shields.io/github/v/release/MYMDO/UHPEngine?style=flat-square" alt="Release">
+  </a>
+  <a href="https://github.com/MYMDO/UHPEngine/stargazers">
+    <img src="https://img.shields.io/github/stars/MYMDO/UHPEngine?style=flat-square" alt="Stars">
+  </a>
+  <a href="https://github.com/MYMDO/UHPEngine/network/members">
+    <img src="https://img.shields.io/github/forks/MYMDO/UHPEngine?style=flat-square" alt="Forks">
+  </a>
+  <a href="https://github.com/MYMDO/UHPEngine/issues">
+    <img src="https://img.shields.io/github/issues/MYMDO/UHPEngine?style=flat-square" alt="Issues">
+  </a>
+</p>
 
-### Architecture
-- **Dual-MCU Architecture**: ESP32-S3 (Master) + RP2350 (Slave PIO Engine)
-- **8-bit Parallel Bus**: High-speed communication between MCUs at 20-40MHz
-- **16 Universal Programmable Pins**: VCC/VPP/GND/DATA/HI-Z/PULL-UP/PULL-DOWN
+---
 
-### Protocols
-- **SPI**: Up to 80MHz
-- **I2C**: Up to 1MHz (Fast Mode+)
-- **JTAG**: Up to 25MHz
-- **SWD**: Up to 50MHz (ARM Cortex-M debugging)
-- **UART**: Up to 10Mbps
-- **1-Wire**: 125kbps
-- **Parallel Flash**: x8/x16 support
+## ✨ Features
 
-### Safety Features
+### 🔧 Hardware Architecture
+| Component | Specification |
+|-----------|---------------|
+| **Master MCU** | ESP32-S3-WROOM-1U (240MHz, WiFi+BT, USB) |
+| **PIO Engine** | RP2350A (150MHz, 12 PIO state machines) |
+| **Bus** | 8-bit Parallel @ 20-40MHz |
+| **Pins** | 16 universal programmable pins |
+| **Voltage** | VCC: 1.2-5.0V, VPP: 12V |
+| **Max Current** | 500mA (protected) |
+
+### 📡 Supported Protocols
+| Protocol | Max Speed | Applications |
+|----------|-----------|--------------|
+| **SPI** | 80MHz | Flash, EEPROM, Sensors |
+| **I2C** | 1MHz | EEPROM, Sensors, RTC |
+| **JTAG** | 25MHz | CPLD, FPGA, CPUs |
+| **SWD** | 50MHz | ARM Cortex-M Debug |
+| **UART** | 10Mbps | Console, Config |
+| **1-Wire** | 125kbps | Temperature, Memory |
+
+### 🛡️ Safety Features
 - Hardware overcurrent protection (<1µs response)
 - Overvoltage/undervoltage detection
 - Short circuit pre-test for each pin
-- Chip ID verification
+- Chip ID verification before operations
+- Real-time current monitoring (INA219)
 - Safety watchdog system
 
-### Connectivity
+### 📡 Connectivity
 - USB-C device interface
-- Separate USB for Picoprobe mode (direct RP2350-to-PC)
-- WiFi for OTA updates
-- Web UI + CLI interface
+- Separate USB for Picoprobe mode
+- WiFi for OTA updates and web UI
+- Web UI + CLI + Python API
 
-## Hardware Components
+---
 
-| Component | Part | Purpose |
-|-----------|------|---------|
-| Master MCU | ESP32-S3-WROOM-1U | Web server, protocols, safety |
-| PIO Engine | RP2350A | Real-time pin control, PIO state machines |
-| Level Shifters | 2× TXS0108E | Bidirectional 1.4V-5.5V translation |
-| Power | MC34063 ×2 | Programmable VCC (1.2-5V) + VPP (12V) |
-| Current Monitor | INA219 | Real-time current sensing |
-| Voltage Supervisor | MCP1792 | OVP/UVP protection |
+## 🚀 Quick Start
 
-## Pin Matrix
+### Prerequisites
 
-Each of the 16 pins can be independently configured as:
-
-| State | Description |
-|-------|-------------|
-| VCC | Programmable voltage (1.2V - 5.0V) |
-| VPP | Programming voltage (12V for EPROM) |
-| GND | Ground reference |
-| DATA | Bidirectional via TXS0108E |
-| HI-Z | High impedance (disconnected) |
-| PULL-UP | Connected to VCC via 10K resistor |
-| PULL-DOWN | Connected to GND via 10K resistor |
-
-## Quick Start
+```bash
+# ESP-IDF v5.x
+# Raspberry Pi Pico SDK
+# Python 3.8+
+# Git
+```
 
 ### Installation
 
 ```bash
 # Clone the repository
-git clone https://github.com/uhpe/uhpe-engine.git
-cd uhpe-engine
+git clone https://github.com/MYMDO/UHPEngine.git
+cd UHPEngine
 
 # Install Python dependencies
-pip install pyserial
+pip install pyserial colorama
 
-# Install ESP32-S3 toolchain
-# (See ESP-IDF documentation)
-
-# Install RP2350 toolchain
-# (See Raspberry Pi Pico documentation)
+# Initialize ESP-IDF submodules
+git submodule update --init --recursive
 ```
 
 ### Building
@@ -85,7 +100,7 @@ cd firmware/esp32s3
 idf.py build
 
 # Build RP2350 firmware
-cd firmware/rp2350
+cd ../../firmware/rp2350
 mkdir build && cd build
 cmake ..
 make
@@ -95,16 +110,31 @@ make
 
 ```bash
 # Flash ESP32
-idf.py -p /dev/ttyUSB0 flash
+idf.py -p /dev/ttyUSB0 flash monitor
 
-# Flash RP2350 (via USB drag-and-drop or picotool)
-cp build/uhpe_rp2350.uf2 /media/RPI-RP2/
+# Flash RP2350 (drag & drop or picotool)
+cp uhpe_rp2350.uf2 /media/RPI-RP2/
 ```
 
-### Using the CLI
+---
+
+## 📖 Documentation
+
+| Document | Description |
+|----------|-------------|
+| [SPEC.md](SPEC.md) | Full technical specification |
+| [README.md](README.md) | This file |
+| [software/cli/](software/cli/) | CLI documentation |
+| [software/python/](software/python/) | Python API documentation |
+
+---
+
+## 💻 Usage
+
+### CLI Tool
 
 ```bash
-# List available devices
+# List devices
 python software/cli/uhpe_cli.py list
 
 # Get system status
@@ -113,14 +143,14 @@ python software/cli/uhpe_cli.py status
 # Detect chip
 python software/cli/uhpe_cli.py detect
 
-# Read flash
-python software/cli/uhpe_cli.py read 0x00000 4096 -o dump.bin
+# Read flash (4096 bytes from address 0)
+python software/cli/uhpe_cli.py read 0 4096 -o dump.bin
 
 # Write flash
-python software/cli/uhpe_cli.py write firmware.bin -a 0x00000 -v
+python software/cli/uhpe_cli.py write firmware.bin -a 0 -v
 
 # Erase flash
-python software/cli/uhpe_cli.py erase 0x00000 4096 -m sector
+python software/cli/uhpe_cli.py erase 0 4096
 
 # Set voltage
 python software/cli/uhpe_cli.py voltage 3300
@@ -132,144 +162,154 @@ python software/cli/uhpe_cli.py spi -d "9F" -F 8000000
 python software/cli/uhpe_cli.py i2c 0x50 -r -l 16
 
 # ARM debug
-python software/cli/uhpe_cli.py debug -c --halt
-python software/cli/uhpe_cli.py debug -r 0 --mem-read 0x08000000
+python software/cli/uhpe_cli.py debug --halt
+python software/cli/uhpe_cli.py debug -r 0 --pc
 ```
 
-### Using the Python Library
+### Python Library
 
 ```python
-from uhpe import UHPEDevice, auto_connect
+from uhpe import UHPEngine, auto_connect
 
-# Auto-connect
+# Auto-connect to first available device
 with auto_connect() as dev:
-    # Get status
+    # Get system status
     status = dev.get_status()
-    print(f"VCC: {status['vcc_mv']} mV")
+    print(f"VCC: {status['vcc_mv']}mV, Current: {status['current_ma']}mA")
     
     # Detect chip
     chip = dev.detect_chip()
-    print(f"Chip: {chip.name}")
+    print(f"Detected: {chip.name}")
     
     # Read flash
     data = dev.read_flash(0x00000, 4096)
     
-    # Write flash
+    # Write flash with verification
     dev.write_flash(0x00000, firmware_data, verify=True)
     
-    # ARM debug
+    # ARM debugging via SWD
     dev.swd_connect()
     dev.swd_halt()
-    reg = dev.swd_read_reg(0)  # Read R0
+    pc = dev.swd_read_reg(15)  # Program Counter
+    print(f"PC: 0x{pc:08X}")
 ```
 
-## Web Interface
+### Web Interface
 
-Once connected via USB, open a browser to:
-```
-http://<device-ip>
-```
+Access via browser at `http://<device-ip>` or connect via USB and use the local web server:
 
-Features:
-- Real-time pin status visualization
-- Flash operations with progress tracking
-- ARM debugging interface
+- Real-time status monitoring
+- Flash operations with progress
 - Chip database browser
-- Firmware update interface
+- Firmware OTA updates
 
-## Boot Sequence
+---
 
-1. Power ON
-2. ESP32-S3 initializes UART/SWD recovery
-3. RP2350 initializes USB DFU (factory mode)
-4. Parallel bus establishment
-5. Mutual health check
-6. Parallel bus diagnostic
-7. GitHub sync check
-8. Ready for operation
-
-## Recovery Modes
-
-| Scenario | Detection | Recovery |
-|----------|-----------|----------|
-| RP2350 QSPI corrupted | ESP32 detects no response | ESP32 flashes RP2350 via SWD |
-| ESP32 Flash corrupted | RP2350 detects no UART activity | RP2350 flashes ESP32 via UART |
-| Both corrupted (factory) | No USB serial on either | User drags UF2 to RP2350 |
-| Parallel bus failure | Self-diagnostic error | Fallback to serial mode |
-
-## Project Structure
+## 🗂️ Project Structure
 
 ```
 UHPEngine/
 ├── firmware/
-│   ├── esp32s3/          # ESP32-S3 master firmware
-│   │   ├── main/         # Application code
-│   │   │   ├── config/   # Configuration
-│   │   │   ├── comm/     # Communication
-│   │   │   ├── safety/   # Safety monitoring
-│   │   │   ├── protocols/# Protocol handlers
-│   │   │   ├── web/     # Web server
-│   │   │   └── chip_db/  # Chip database
-│   │   └── bootloader/   # Bootloader
+│   ├── esp32s3/              # ESP32-S3 Master Firmware
+│   │   └── main/
+│   │       ├── config/        # Configuration files
+│   │       ├── comm/          # Parallel bus driver
+│   │       ├── safety/        # Safety monitoring
+│   │       ├── protocols/     # SPI, I2C, JTAG, SWD
+│   │       ├── web/           # Web server & REST API
+│   │       └── chip_db/       # Chip database
 │   │
-│   └── rp2350/           # RP2350 PIO firmware
+│   └── rp2350/               # RP2350 PIO Engine
 │       └── src/
-│           ├── main.c    # Main application
-│           └── pio/      # PIO programs
+│           ├── main.c         # Main application
+│           └── pio/            # PIO state machines
 │
 ├── software/
-│   ├── python/          # Python library
-│   │   └── uhpe/       # Main package
-│   └── cli/            # CLI tool
+│   ├── python/uhpe/          # Python API library
+│   └── cli/                   # CLI tool
 │
-├── hardware/            # PCB designs (future)
+├── web/
+│   └── index.html             # Standalone web UI
 │
-├── docs/               # Documentation
+├── docs/                      # Documentation (planned)
 │
-└── tests/             # Test suites
+├── SPEC.md                   # Technical specification
+└── README.md                  # This file
 ```
-
-## Supported Chips
-
-### SPI Flash
-- Winbond W25Qxx series
-- Micron MT25Q series
-- Macronix MX25R series
-- Gigadevice GD25Q series
-
-### I2C EEPROM
-- Microchip 24AA/24LC series
-- ST M24Cxx series
-
-### ARM Microcontrollers (via SWD)
-- STM32 Cortex-M series
-- NXP LPC series
-- Raspberry Pi RP2040
-- Nordic nRF series
-
-## Performance
-
-| Operation | UHPEngine | CH341A | TL866 |
-|----------|-----------|--------|-------|
-| Read 16MB Flash | ~4s | ~45s | ~8s |
-| Write 16MB Flash | ~15s | ~3min | ~30s |
-| SWD Connect | <100ms | N/A | N/A |
-
-## License
-
-MIT License - See LICENSE file
-
-## Contributing
-
-Contributions welcome! Please read CONTRIBUTING.md for guidelines.
-
-## Links
-
-- [Documentation](docs/)
-- [Chip Database](firmware/esp32s3/main/chip_db/)
-- [Issue Tracker](https://github.com/uhpe/uhpe-engine/issues)
-- [Discussions](https://github.com/uhpe/uhpe-engine/discussions)
 
 ---
 
-**UHPEngine** - Program Anything, Anywhere, Safely.
+## 📋 Supported Devices
+
+### SPI Flash
+- Winbond W25Qxx, W25Xxx
+- Micron MT25Q, N25Q
+- Macronix MX25R, MX25L
+- Gigadevice GD25Q
+- ISSI IS25LQ
+
+### I2C EEPROM
+- Microchip 24AA/24LC/24FC
+- ST M24Cxx
+- ON Semiconductor CAT24Cxx
+
+### ARM MCUs (SWD)
+- STM32F0/F1/F2/F3/F4/F7/L0/L1/L4/WB
+- NXP LPC/MKL/Kinetis
+- Raspberry Pi RP2040
+- Nordic nRF51/nRF52
+
+---
+
+## 🔄 Recovery Modes
+
+| Failure | Detection | Recovery |
+|---------|----------|----------|
+| RP2350 QSPI corrupted | ESP32 no response | ESP32 flashes RP2350 via SWD |
+| ESP32 Flash corrupted | RP2350 no UART | RP2350 flashes ESP32 via UART |
+| Both corrupted | No USB on either | User drags UF2 to RP2350 |
+| Parallel bus failure | Self-diagnostic | Fallback to serial mode |
+
+---
+
+## ⚡ Performance
+
+| Operation | UHPEngine | CH341A | TL866II+ |
+|-----------|-----------|--------|----------|
+| Read 16MB Flash | ~4s | ~45s | ~8s |
+| Write 16MB Flash | ~15s | ~3min | ~30s |
+| SWD Connect | <100ms | N/A | N/A |
+| Chip Detect | <500ms | ~2s | ~5s |
+
+---
+
+## 🤝 Contributing
+
+Contributions are welcome! Please:
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing`)
+3. Commit changes (`git commit -m 'Add amazing feature'`)
+4. Push to branch (`git push origin feature/amazing`)
+5. Open a Pull Request
+
+---
+
+## 📄 License
+
+MIT License - see [LICENSE](LICENSE) file.
+
+---
+
+## 🙏 Acknowledgments
+
+- ESP32-S3 by Espressif
+- RP2350/Pico SDK by Raspberry Pi
+- Black Magic Probe for SWD inspiration
+- OpenOCD for debug protocol reference
+
+---
+
+<p align="center">
+  <strong>UHPEngine</strong> — Program Anything, Anywhere, Safely.
+</p>

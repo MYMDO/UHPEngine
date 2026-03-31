@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="UHPEngine - Universal Hardware Programmer Engine. Open-source modular hardware programmer with ESP32-S3 + RP2350.">
+    <meta name="theme-color" content="#238636">
+    
+    <title>UHPEngine - Universal Hardware Programmer</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --color-bg: #0d1117;
+            --color-bg-secondary: #161b22;
+            --color-bg-tertiary: #21262d;
+            --color-border: #30363d;
+            --color-text: #c9d1d9;
+            --color-text-secondary: #8b949e;
+            --color-accent: #238636;
+            --color-accent-hover: #2ea043;
+            --color-accent-blue: #58a6ff;
+            --color-danger: #f85149;
+            --color-warning: #d29922;
+            --color-success: #238636;
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+            --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+            --max-width: 1200px;
+            --header-height: 65px;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        a {
+            color: var(--color-accent-blue);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        a:hover {
+            color: var(--color-accent);
+            text-decoration: underline;
+        }
+
+        /* Header */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(13, 17, 23, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--color-border);
+            height: var(--header-height);
+        }
+
+        .header-inner {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 0 24px;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--color-text);
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-blue) 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+        }
+
+        .nav-link {
+            color: var(--color-text-secondary);
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .nav-link:hover {
+            color: var(--color-text);
+            text-decoration: none;
+        }
+
+        .nav-link.active {
+            color: var(--color-text);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--color-accent);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--color-accent-hover);
+            text-decoration: none;
+        }
+
+        .btn-secondary {
+            background: var(--color-bg-tertiary);
+            color: var(--color-text);
+            border: 1px solid var(--color-border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--color-bg-secondary);
+            border-color: var(--color-text-secondary);
+            text-decoration: none;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--color-accent);
+            border: 1px solid var(--color-accent);
+        }
+
+        .btn-outline:hover {
+            background: var(--color-accent);
+            color: white;
+            text-decoration: none;
+        }
+
+        /* Hero */
+        .hero {
+            padding: 80px 24px;
+            text-align: center;
+            background: linear-gradient(180deg, var(--color-bg-secondary) 0%, var(--color-bg) 100%);
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            background: var(--color-bg-tertiary);
+            border: 1px solid var(--color-border);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: var(--color-text-secondary);
+            margin-bottom: 24px;
+        }
+
+        .hero-badge-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--color-success);
+            border-radius: 50%;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, var(--color-text) 0%, var(--color-accent-blue) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 1.25rem;
+            color: var(--color-text-secondary);
+            max-width: 600px;
+            margin: 0 auto 32px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .hero-buttons .btn {
+            padding: 12px 24px;
+            font-size: 1rem;
+        }
+
+        /* Badges */
+        .badges {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 32px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            background: var(--color-bg-tertiary);
+            border-radius: 4px;
+            font-size: 0.8rem;
+            color: var(--color-text-secondary);
+            font-family: var(--font-mono);
+        }
+
+        /* Container */
+        .container {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Sections */
+        .section {
+            padding: 80px 0;
+        }
+
+        .section-alt {
+            background: var(--color-bg-secondary);
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .section-header h2 {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .section-header p {
+            color: var(--color-text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Features Grid */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        .feature-card {
+            background: var(--color-bg);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: 24px;
+            transition: all 0.2s;
+        }
+
+        .feature-card:hover {
+            border-color: var(--color-accent);
+            transform: translateY(-2px);
+        }
+
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--color-bg-tertiary);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 16px;
+        }
+
+        .feature-card h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .feature-card p {
+            color: var(--color-text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Specs Table */
+        .specs-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0 auto;
+            max-width: 800px;
+        }
+
+        .specs-table th,
+        .specs-table td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .specs-table th {
+            color: var(--color-text-secondary);
+            font-weight: 500;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .specs-table td {
+            font-size: 0.95rem;
+        }
+
+        .specs-table td:first-child {
+            font-weight: 500;
+        }
+
+        .specs-table tr:hover {
+            background: var(--color-bg-secondary);
+        }
+
+        /* Code Blocks */
+        .code-block {
+            background: var(--color-bg);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            overflow: hidden;
+            margin: 24px 0;
+        }
+
+        .code-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: var(--color-bg-tertiary);
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .code-title {
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            color: var(--color-text-secondary);
+        }
+
+        .code-copy {
+            background: none;
+            border: none;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            padding: 4px 8px;
+            font-size: 0.8rem;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .code-copy:hover {
+            background: var(--color-bg);
+            color: var(--color-text);
+        }
+
+        .code-content {
+            padding: 16px;
+            overflow-x: auto;
+        }
+
+        .code-content pre {
+            margin: 0;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .code-content code {
+            color: var(--color-text);
+        }
+
+        /* Syntax highlighting */
+        .keyword { color: #ff7b72; }
+        .string { color: #a5d6ff; }
+        .function { color: #d2a8ff; }
+        .comment { color: #8b949e; }
+        .number { color: #79c0ff; }
+
+        /* Quick Start Steps */
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px;
+            counter-reset: step;
+        }
+
+        .step {
+            position: relative;
+            padding: 24px;
+            background: var(--color-bg);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+        }
+
+        .step::before {
+            counter-increment: step;
+            content: counter(step);
+            position: absolute;
+            top: -12px;
+            left: 24px;
+            width: 24px;
+            height: 24px;
+            background: var(--color-accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        .step h3 {
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .step p {
+            color: var(--color-text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 12px;
+        }
+
+        /* Protocol Cards */
+        .protocols-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .protocol-card {
+            background: var(--color-bg);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .protocol-name {
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 4px;
+        }
+
+        .protocol-speed {
+            color: var(--color-accent);
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--color-bg-secondary);
+            border-top: 1px solid var(--color-border);
+            padding: 48px 24px;
+        }
+
+        .footer-inner {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 24px;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 24px;
+        }
+
+        .footer-link {
+            color: var(--color-text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .footer-copyright {
+            color: var(--color-text-secondary);
+            font-size: 0.85rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav {
+                display: none;
+            }
+
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .section {
+                padding: 60px 0;
+            }
+
+            .specs-table {
+                font-size: 0.85rem;
+            }
+
+            .specs-table th,
+            .specs-table td {
+                padding: 8px 12px;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-fadeIn {
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: -1px;
+        }
+
+        .tab {
+            padding: 8px 16px;
+            background: transparent;
+            border: 1px solid transparent;
+            border-bottom: none;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            font-size: 0.9rem;
+            border-radius: 6px 6px 0 0;
+            transition: all 0.2s;
+        }
+
+        .tab:hover {
+            color: var(--color-text);
+        }
+
+        .tab.active {
+            background: var(--color-bg);
+            color: var(--color-text);
+            border-color: var(--color-border);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-inner">
+            <a href="#" class="logo">
+                <div class="logo-icon">UH</div>
+                UHPEngine
+            </a>
+            <nav class="nav">
+                <a href="#features" class="nav-link">Features</a>
+                <a href="#specs" class="nav-link">Specifications</a>
+                <a href="#quickstart" class="nav-link">Quick Start</a>
+                <a href="#protocols" class="nav-link">Protocols</a>
+                <a href="https://github.com/MYMDO/UHPEngine" class="btn btn-primary">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+                    </svg>
+                    GitHub
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="hero-badge">
+            <span class="hero-badge-dot"></span>
+            Open Source • MIT License
+        </div>
+        <h1>UHPEngine</h1>
+        <p class="hero-subtitle">
+            Universal Hardware Programmer Engine — an open-source, modular, high-performance 
+            hardware programmer with ESP32-S3 and RP2350 PIO Engine.
+        </p>
+        <div class="hero-buttons">
+            <a href="#quickstart" class="btn btn-primary">
+                Get Started
+            </a>
+            <a href="https://github.com/MYMDO/UHPEngine" class="btn btn-secondary">
+                View on GitHub
+            </a>
+        </div>
+        <div class="badges">
+            <span class="badge">ESP32-S3</span>
+            <span class="badge">RP2350 PIO</span>
+            <span class="badge">16 Programmable Pins</span>
+            <span class="badge">6 Protocols</span>
+            <span class="badge">Safety Protected</span>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="section section-alt">
+        <div class="container">
+            <div class="section-header">
+                <h2>Powerful Features</h2>
+                <p>Everything you need for hardware programming, debugging, and testing.</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3>Dual-MCU Architecture</h3>
+                    <p>ESP32-S3 as master controller with WiFi and RP2350 as high-speed PIO engine for real-time protocol generation.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔌</div>
+                    <h3>16 Universal Pins</h3>
+                    <p>Fully programmable pins: VCC, VPP, GND, DATA, HI-Z, PULL-UP, PULL-DOWN. Any pin, any role.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🛡️</div>
+                    <h3>Hardware Safety</h3>
+                    <p>Overcurrent protection (&lt;1µs), short circuit pre-test, voltage monitoring via INA219, and chip ID verification.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📡</div>
+                    <h3>Multiple Protocols</h3>
+                    <p>SPI (80MHz), I2C (1MHz), JTAG (25MHz), SWD (50MHz), UART (10Mbps), 1-Wire support built-in.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🌐</div>
+                    <h3>Web UI & WiFi</h3>
+                    <p>Built-in web interface accessible over WiFi or USB. OTA firmware updates supported.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🐍</div>
+                    <h3>Python API</h3>
+                    <p>Full Python library with CLI tool for automation, scripting, and integration into your workflow.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔄</div>
+                    <h3>Auto Recovery</h3>
+                    <p>Mutual firmware recovery between MCUs. Never brick your programmer.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3>Chip Database</h3>
+                    <p>Extensive chip database with auto-detection for SPI flash, I2C EEPROM, and ARM MCUs.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Specifications -->
+    <section id="specs" class="section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Technical Specifications</h2>
+                <p>Hardware details and capabilities.</p>
+            </div>
+            <table class="specs-table">
+                <thead>
+                    <tr>
+                        <th>Component</th>
+                        <th>Specification</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Master MCU</td>
+                        <td>ESP32-S3-WROOM-1U, 240MHz, Xtensa LX7, 8MB Flash, 8MB PSRAM</td>
+                    </tr>
+                    <tr>
+                        <td>PIO Engine</td>
+                        <td>RP2350A, 150MHz, Dual ARM Cortex-M33, 12 PIO State Machines</td>
+                    </tr>
+                    <tr>
+                        <td>Parallel Bus</td>
+                        <td>8-bit @ 20-40MHz between ESP32 and RP2350</td>
+                    </tr>
+                    <tr>
+                        <td>Programmable Pins</td>
+                        <td>16 universal pins (JP1-JP16)</td>
+                    </tr>
+                    <tr>
+                        <td>VCC Voltage</td>
+                        <td>1.2V - 5.0V (programmable via MC34063)</td>
+                    </tr>
+                    <tr>
+                        <td>VPP Voltage</td>
+                        <td>12V (for EPROM programming)</td>
+                    </tr>
+                    <tr>
+                        <td>Max Current</td>
+                        <td>500mA (with INA219 monitoring)</td>
+                    </tr>
+                    <tr>
+                        <td>Level Shifters</td>
+                        <td>2× TXS0108E (bidirectional, 1.4V-5.5V)</td>
+                    </tr>
+                    <tr>
+                        <td>Current Monitor</td>
+                        <td>INA219 (0.1Ω shunt, I2C)</td>
+                    </tr>
+                    <tr>
+                        <td>USB</td>
+                        <td>USB-C (device) + separate USB for Picoprobe mode</td>
+                    </tr>
+                    <tr>
+                        <td>Connectivity</td>
+                        <td>WiFi 802.11 b/g/n (ESP32-S3), OTA updates</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Protocols -->
+    <section id="protocols" class="section section-alt">
+        <div class="container">
+            <div class="section-header">
+                <h2>Supported Protocols</h2>
+                <p>Industry-standard protocols for maximum compatibility.</p>
+            </div>
+            <div class="protocols-grid">
+                <div class="protocol-card">
+                    <div class="protocol-name">SPI</div>
+                    <div class="protocol-speed">Up to 80 MHz</div>
+                </div>
+                <div class="protocol-card">
+                    <div class="protocol-name">I2C</div>
+                    <div class="protocol-speed">Up to 1 MHz</div>
+                </div>
+                <div class="protocol-card">
+                    <div class="protocol-name">JTAG</div>
+                    <div class="protocol-speed">Up to 25 MHz</div>
+                </div>
+                <div class="protocol-card">
+                    <div class="protocol-name">SWD</div>
+                    <div class="protocol-speed">Up to 50 MHz</div>
+                </div>
+                <div class="protocol-card">
+                    <div class="protocol-name">UART</div>
+                    <div class="protocol-speed">Up to 10 Mbps</div>
+                </div>
+                <div class="protocol-card">
+                    <div class="protocol-name">1-Wire</div>
+                    <div class="protocol-speed">125 kbps</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quick Start -->
+    <section id="quickstart" class="section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Quick Start</h2>
+                <p>Get up and running in minutes.</p>
+            </div>
+            <div class="steps">
+                <div class="step">
+                    <h3>Clone Repository</h3>
+                    <p>Download the latest source code from GitHub.</p>
+                    <div class="code-block">
+                        <div class="code-content">
+                            <pre><code><span class="comment"># Clone the repository</span>
+git clone https://github.com/MYMDO/UHPEngine.git
+cd UHPEngine</code></pre>
+                        </div>
+                    </div>
+                </div>
+                <div class="step">
+                    <h3>Build Firmware</h3>
+                    <p>Compile for ESP32-S3 and RP2350.</p>
+                    <div class="code-block">
+                        <div class="code-content">
+                            <pre><code><span class="comment"># ESP32-S3</span>
+cd firmware/esp32s3
+idf.py build
+
+<span class="comment"># RP2350</span>
+cd firmware/rp2350
+mkdir build && cd build
+cmake .. && make</code></pre>
+                        </div>
+                    </div>
+                </div>
+                <div class="step">
+                    <h3>Flash & Run</h3>
+                    <p>Program both MCUs and connect.</p>
+                    <div class="code-block">
+                        <div class="code-content">
+                            <pre><code><span class="comment"># Flash ESP32</span>
+idf.py -p /dev/ttyUSB0 flash monitor
+
+<span class="comment"># Flash RP2350 (drag UF2)</span>
+cp build/uhpe_rp2350.uf2 /media/RPI-RP2/</code></pre>
+                        </div>
+                    </div>
+                </div>
+                <div class="step">
+                    <h3>Use the CLI</h3>
+                    <p>Control via command line or Python.</p>
+                    <div class="code-block">
+                        <div class="code-content">
+                            <pre><code>python software/cli/uhpe_cli.py status
+python software/cli/uhpe_cli.py detect</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Supported Chips -->
+    <section class="section section-alt">
+        <div class="container">
+            <div class="section-header">
+                <h2>Supported Devices</h2>
+                <p>Extensive chip support with auto-detection.</p>
+            </div>
+            <table class="specs-table">
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Supported Devices</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>SPI Flash</td>
+                        <td>Winbond W25Qxx/W25Xxx, Micron MT25Q/N25Q, Macronix MX25R/MX25L, Gigadevice GD25Q, ISSI IS25LQ</td>
+                    </tr>
+                    <tr>
+                        <td>I2C EEPROM</td>
+                        <td>Microchip 24AA/24LC/24FC, ST M24Cxx, ON Semi CAT24Cxx</td>
+                    </tr>
+                    <tr>
+                        <td>ARM MCUs (SWD)</td>
+                        <td>STM32F0/F1/F2/F3/F4/F7/L0/L1/L4/WB, NXP LPC/MKL, Raspberry Pi RP2040, Nordic nRF51/nRF52</td>
+                    </tr>
+                    <tr>
+                        <td>JTAG Devices</td>
+                        <td>CPLDs, FPGAs, CPUs with JTAG interface</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Performance -->
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Performance Comparison</h2>
+                <p>How UHPEngine compares to other programmers.</p>
+            </div>
+            <table class="specs-table">
+                <thead>
+                    <tr>
+                        <th>Operation</th>
+                        <th>UHPEngine</th>
+                        <th>CH341A</th>
+                        <th>TL866II+</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Read 16MB Flash</td>
+                        <td style="color: var(--color-success);">~4 sec</td>
+                        <td>~45 sec</td>
+                        <td>~8 sec</td>
+                    </tr>
+                    <tr>
+                        <td>Write 16MB Flash</td>
+                        <td style="color: var(--color-success);">~15 sec</td>
+                        <td>~3 min</td>
+                        <td>~30 sec</td>
+                    </tr>
+                    <tr>
+                        <td>SWD Connect</td>
+                        <td style="color: var(--color-success);">&lt;100ms</td>
+                        <td>N/A</td>
+                        <td>N/A</td>
+                    </tr>
+                    <tr>
+                        <td>Chip Detection</td>
+                        <td style="color: var(--color-success);">&lt;500ms</td>
+                        <td>~2 sec</td>
+                        <td>~5 sec</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="section section-alt">
+        <div class="container" style="text-align: center;">
+            <h2 style="margin-bottom: 16px;">Ready to get started?</h2>
+            <p style="color: var(--color-text-secondary); margin-bottom: 32px; max-width: 500px; margin-left: auto; margin-right: auto;">
+                Clone the repository, build the firmware, and start programming.
+            </p>
+            <div class="hero-buttons">
+                <a href="https://github.com/MYMDO/UHPEngine" class="btn btn-primary">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+                    </svg>
+                    Star on GitHub
+                </a>
+                <a href="https://github.com/MYMDO/UHPEngine/fork" class="btn btn-secondary">
+                    Fork Repository
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-inner">
+            <div class="footer-links">
+                <a href="https://github.com/MYMDO/UHPEngine" class="footer-link">GitHub</a>
+                <a href="https://github.com/MYMDO/UHPEngine/releases" class="footer-link">Releases</a>
+                <a href="https://github.com/MYMDO/UHPEngine/issues" class="footer-link">Issues</a>
+                <a href="https://github.com/MYMDO/UHPEngine/discussions" class="footer-link">Discussions</a>
+            </div>
+            <div class="footer-copyright">
+                MIT License © 2024-2026 UHPEngine Contributors
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // Simple tab switching
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                const group = this.closest('.tabs');
+                group.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                
+                const tabId = this.dataset.tab;
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>
