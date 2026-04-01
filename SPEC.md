@@ -26,7 +26,7 @@
 
 ## Overview
 
-UniLab Pro (formerly UHPEngine) is a universal open-source instrument platform designed with:
+UniLab Pro is a universal open-source instrument platform designed with:
 
 - **Maximum Versatility**: Support for 12+ protocols including SPI, I²C, JTAG, SWD, UART, 1-Wire, MicroWire, ISP, ICSP, Parallel NOR/NAND, TPI, SWIM
 - **Maximum Safety**: Hardware protection via INA219, pre-op checks, real-time monitoring, 50μs overcurrent trip

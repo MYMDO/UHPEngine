@@ -1,4 +1,6 @@
-# UniLab Pro — Universal Open-Source Instrument Platform
+# UniLab Pro
+
+## Universal Instrument Modular Platform Engine
 
 <p align="center">
   <img src="https://img.shields.io/badge/ESP32--S3-WiFi+BLE-blue?style=for-the-badge" alt="ESP32-S3">
@@ -13,17 +15,17 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/unilab-pro/firmware/releases">
-    <img src="https://img.shields.io/github/v/release/unilab-pro/firmware?style=flat-square" alt="Release">
+  <a href="https://github.com/MYMDO/UniLabPro/releases">
+    <img src="https://img.shields.io/github/v/release/MYMDO/UniLabPro?style=flat-square" alt="Release">
   </a>
-  <a href="https://github.com/unilab-pro/firmware/stargazers">
-    <img src="https://img.shields.io/github/stars/unilab-pro/firmware?style=flat-square" alt="Stars">
+  <a href="https://github.com/MYMDO/UniLabPro/stargazers">
+    <img src="https://img.shields.io/github/stars/MYMDO/UniLabPro?style=flat-square" alt="Stars">
   </a>
-  <a href="https://github.com/unilab-pro/firmware/network/members">
-    <img src="https://img.shields.io/github/forks/unilab-pro/firmware?style=flat-square" alt="Forks">
+  <a href="https://github.com/MYMDO/UniLabPro/network/members">
+    <img src="https://img.shields.io/github/forks/MYMDO/UniLabPro?style=flat-square" alt="Forks">
   </a>
-  <a href="https://github.com/unilab-pro/firmware/issues">
-    <img src="https://img.shields.io/github/issues/unilab-pro/firmware?style=flat-square" alt="Issues">
+  <a href="https://github.com/MYMDO/UniLabPro/issues">
+    <img src="https://img.shields.io/github/issues/MYMDO/UniLabPro?style=flat-square" alt="Issues">
   </a>
 </p>
 
@@ -94,8 +96,8 @@
 
 ```bash
 # Clone the repository
-git clone https://github.com/unilab-pro/firmware.git
-cd firmware
+git clone https://github.com/MYMDO/UniLabPro.git
+cd UniLabPro
 
 # Install Python dependencies
 pip install pyserial colorama
@@ -111,7 +113,7 @@ git submodule update --init --recursive
 cd firmware/esp32s3
 idf.py build
 
-# Build RP2350 firmware
+# Build RP2350B firmware
 cd ../../firmware/rp2350
 mkdir build && cd build
 cmake ..
@@ -124,8 +126,8 @@ make
 # Flash ESP32
 idf.py -p /dev/ttyACM0 flash monitor
 
-# Flash RP2350 (drag & drop or picotool)
-cp uhpe_rp2350.uf2 /media/RPI-RP2/
+# Flash RP2350B (drag & drop or picotool)
+cp unilab_rp2350.uf2 /media/RPI-RP2/
 ```
 
 ### Web Interface
@@ -234,7 +236,7 @@ with auto_connect() as dev:
 ## Project Structure
 
 ```
-UHPEngine/
+UniLabPro/
 ├── firmware/
 │   ├── esp32s3/              # ESP32-S3 Master Firmware
 │   │   └── main/
@@ -245,7 +247,7 @@ UHPEngine/
 │   │       ├── web/           # Web server & REST API
 │   │       └── chip_db/       # Chip database
 │   │
-│   └── rp2350/               # RP2350 PIO Engine
+│   └── rp2350/               # RP2350B PIO Engine
 │       └── src/
 │           ├── main.c         # Main application
 │           └── pio/            # PIO state machines
@@ -260,7 +262,8 @@ UHPEngine/
 ├── docs/                      # Documentation
 │
 ├── SPEC.md                   # Technical specification
-└── README.md                  # This file
+├── README.md                  # This file
+└── LICENSE                   # GPL v3 / CERN OHL v2
 ```
 
 ---
@@ -307,9 +310,9 @@ UHPEngine/
 
 | Failure | Detection | Recovery |
 |---------|----------|----------|
-| RP2350 QSPI corrupted | ESP32 no response | ESP32 flashes RP2350 via SWD |
-| ESP32 Flash corrupted | RP2350 no UART | RP2350 flashes ESP32 via UART |
-| Both corrupted | No USB on either | User drags UF2 to RP2350 |
+| RP2350B QSPI corrupted | ESP32-S3 no response | ESP32-S3 flashes RP2350B via SWD |
+| ESP32-S3 Flash corrupted | RP2350B no UART | RP2350B flashes ESP32-S3 via UART |
+| Both corrupted | No USB on either | User drags UF2 to RP2350B |
 | Parallel bus failure | Self-diagnostic | Fallback to serial mode |
 
 ---
@@ -357,5 +360,5 @@ GPL v3 / CERN Open Hardware License v2 — see [LICENSE](LICENSE) file.
 
 <p align="center">
   <strong>UniLab Pro</strong> — Universal Open-Source Instrument Platform<br>
-  github.com/unilab-pro/firmware
+  <a href="https://github.com/MYMDO/UniLabPro">github.com/MYMDO/UniLabPro</a>
 </p>
