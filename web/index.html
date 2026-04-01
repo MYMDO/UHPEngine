@@ -1,750 +1,1942 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>UHPEngine - Universal Hardware Programmer</title>
-    <style>
-        :root {
-            --primary: #00d4ff;
-            --secondary: #7c3aed;
-            --success: #10b981;
-            --danger: #ef4444;
-            --warning: #f59e0b;
-            --dark: #0f172a;
-            --darker: #020617;
-            --light: #e2e8f0;
-            --gray: #64748b;
-        }
-        
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: var(--darker);
-            color: var(--light);
-            min-height: 100vh;
-        }
-        
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-        
-        header {
-            background: linear-gradient(135deg, var(--dark), var(--darker));
-            border-bottom: 1px solid var(--gray);
-            padding: 20px 0;
-            margin-bottom: 30px;
-        }
-        
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-        
-        .logo-icon {
-            width: 48px;
-            height: 48px;
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            font-size: 24px;
-        }
-        
-        .logo h1 {
-            font-size: 28px;
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-        
-        .logo span {
-            color: var(--gray);
-            font-size: 14px;
-        }
-        
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 20px;
-            margin-bottom: 30px;
-        }
-        
-        .card {
-            background: var(--dark);
-            border-radius: 16px;
-            padding: 24px;
-            border: 1px solid rgba(255,255,255,0.1);
-        }
-        
-        .card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-        }
-        
-        .card-title {
-            font-size: 18px;
-            font-weight: 600;
-        }
-        
-        .status-badge {
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 600;
-        }
-        
-        .status-ok {
-            background: rgba(16, 185, 129, 0.2);
-            color: var(--success);
-        }
-        
-        .status-error {
-            background: rgba(239, 68, 68, 0.2);
-            color: var(--danger);
-        }
-        
-        .status-warning {
-            background: rgba(245, 158, 11, 0.2);
-            color: var(--warning);
-        }
-        
-        .stat-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 15px;
-        }
-        
-        .stat {
-            background: rgba(0,0,0,0.3);
-            padding: 15px;
-            border-radius: 10px;
-        }
-        
-        .stat-label {
-            color: var(--gray);
-            font-size: 12px;
-            margin-bottom: 5px;
-        }
-        
-        .stat-value {
-            font-size: 20px;
-            font-weight: 600;
-            color: var(--primary);
-        }
-        
-        .pin-matrix {
-            display: grid;
-            grid-template-columns: repeat(8, 1fr);
-            gap: 8px;
-            margin-top: 15px;
-        }
-        
-        .pin {
-            aspect-ratio: 1;
-            background: var(--darker);
-            border-radius: 8px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            font-size: 11px;
-            border: 2px solid transparent;
-            transition: all 0.2s;
-        }
-        
-        .pin.vcc { border-color: var(--success); background: rgba(16, 185, 129, 0.2); }
-        .pin.gnd { border-color: var(--gray); }
-        .pin.data { border-color: var(--primary); background: rgba(0, 212, 255, 0.1); }
-        .pin.hiz { border-color: #475569; opacity: 0.5; }
-        
-        .pin-number {
-            font-weight: 600;
-            margin-bottom: 2px;
-        }
-        
-        .btn {
-            padding: 12px 24px;
-            border: none;
-            border-radius: 10px;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        
-        .btn-primary {
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            color: white;
-        }
-        
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 20px rgba(0, 212, 255, 0.3);
-        }
-        
-        .btn-danger {
-            background: var(--danger);
-            color: white;
-        }
-        
-        .btn-group {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-        
-        .chip-display {
-            background: rgba(0,0,0,0.3);
-            padding: 20px;
-            border-radius: 12px;
-            text-align: center;
-        }
-        
-        .chip-name {
-            font-size: 24px;
-            font-weight: 600;
-            color: var(--primary);
-            margin-bottom: 5px;
-        }
-        
-        .chip-meta {
-            color: var(--gray);
-            font-size: 14px;
-        }
-        
-        .progress-bar {
-            width: 100%;
-            height: 8px;
-            background: var(--darker);
-            border-radius: 4px;
-            overflow: hidden;
-            margin: 15px 0;
-        }
-        
-        .progress-fill {
-            height: 100%;
-            background: linear-gradient(90deg, var(--primary), var(--secondary));
-            transition: width 0.3s;
-        }
-        
-        .log-output {
-            background: var(--darker);
-            padding: 15px;
-            border-radius: 10px;
-            font-family: 'Monaco', 'Menlo', monospace;
-            font-size: 12px;
-            max-height: 200px;
-            overflow-y: auto;
-            white-space: pre-wrap;
-            color: var(--gray);
-        }
-        
-        .log-line.error { color: var(--danger); }
-        .log-line.success { color: var(--success); }
-        .log-line.info { color: var(--primary); }
-        
-        .tabs {
-            display: flex;
-            gap: 5px;
-            margin-bottom: 20px;
-            border-bottom: 1px solid rgba(255,255,255,0.1);
-            padding-bottom: 10px;
-        }
-        
-        .tab {
-            padding: 10px 20px;
-            background: transparent;
-            border: none;
-            color: var(--gray);
-            cursor: pointer;
-            border-radius: 8px;
-            transition: all 0.2s;
-        }
-        
-        .tab.active {
-            background: var(--primary);
-            color: white;
-        }
-        
-        .tab:hover:not(.active) {
-            background: rgba(255,255,255,0.1);
-        }
-        
-        .tab-content {
-            display: none;
-        }
-        
-        .tab-content.active {
-            display: block;
-        }
-        
-        .form-group {
-            margin-bottom: 15px;
-        }
-        
-        .form-label {
-            display: block;
-            margin-bottom: 5px;
-            font-size: 14px;
-            color: var(--gray);
-        }
-        
-        .form-input {
-            width: 100%;
-            padding: 12px;
-            background: var(--darker);
-            border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 8px;
-            color: var(--light);
-            font-size: 14px;
-        }
-        
-        .form-input:focus {
-            outline: none;
-            border-color: var(--primary);
-        }
-        
-        select.form-input {
-            cursor: pointer;
-        }
-        
-        .memory-view {
-            background: var(--darker);
-            padding: 15px;
-            border-radius: 10px;
-            font-family: 'Monaco', monospace;
-            font-size: 12px;
-            overflow-x: auto;
-        }
-        
-        .memory-row {
-            display: flex;
-            gap: 10px;
-        }
-        
-        .memory-addr {
-            color: var(--primary);
-            min-width: 100px;
-        }
-        
-        .memory-hex {
-            color: var(--light);
-            min-width: 300px;
-        }
-        
-        .memory-ascii {
-            color: var(--gray);
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>UniLab Pro — ESP32-S3 + RP2350 Universal Instrument Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;600;700;900&family=IBM+Plex+Mono:wght@300;400;500;600&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-void:    #060809;
+  --bg-base:    #070b10;
+  --bg-panel:   #0d1219;
+  --bg-surface: #111823;
+  --bg-raised:  #182130;
+  --bg-hover:   #1c2a36;
+  --bg-input:   #0c1520;
+  --border-dim: #1a2535;
+  --border-mid: #243347;
+  --border-hi:  rgba(0,255,163,.30);
+  --phosphor:   #00e5a0;
+  --phos-dim:   #00804a;
+  --phos-glow:  rgba(0,229,160,.15);
+  --cyan:       #00d4ff;
+  --cyan-dim:   rgba(0,212,255,.2);
+  --amber:      #ffb347;
+  --amber-dim:  #7a4f00;
+  --red:        #ff4466;
+  --red-alert:  #ff3b5c;
+  --purple:     #9b6dff;
+  --yellow:     #f7e33a;
+  --orange:     #ff6b35;
+  --text-1:     #d4e8f5;
+  --text-2:     #6a8aab;
+  --text-3:     #3a5070;
+  --font-mono:  'IBM Plex Mono','Share Tech Mono',monospace;
+  --font-disp:  'Orbitron',monospace;
+  --font-ui:    'IBM Plex Sans',sans-serif;
+  --r-sm: 3px; --r-md: 6px; --r-lg: 10px;
+  --glow-g: 0 0 10px rgba(0,229,160,.4), 0 0 30px rgba(0,229,160,.1);
+  --glow-c: 0 0 10px rgba(0,212,255,.4), 0 0 30px rgba(0,212,255,.1);
+  --glow-a: 0 0 10px rgba(255,179,71,.4), 0 0 30px rgba(255,179,71,.1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg-void);color:var(--text-1);font-family:var(--font-ui);font-size:12px;overflow:hidden}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--bg-base)}
+::-webkit-scrollbar-thumb{background:var(--bg-raised);border-radius:2px}
+::-webkit-scrollbar-thumb:hover{background:var(--phos-dim)}
+button{cursor:pointer;border:none;outline:none;font-family:var(--font-ui)}
+input,select,textarea{outline:none;font-family:var(--font-mono);background:var(--bg-void);color:var(--text-1);border:1px solid var(--border-mid);border-radius:var(--r-sm)}
+input:focus,select:focus{border-color:var(--phos-dim)}
+select option{background:var(--bg-panel)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@keyframes scan{0%{transform:translateY(-100%)}100%{transform:translateY(100vh)}}
+@keyframes flow{0%{background-position:0 0}100%{background-position:40px 0}}
+@keyframes glow-pulse{0%,100%{box-shadow:var(--glow-g)}50%{box-shadow:none}}
+
+/* ── LAYOUT ── */
+#app{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+#topbar{display:flex;align-items:center;height:44px;background:var(--bg-panel);border-bottom:1px solid var(--border-mid);flex-shrink:0;z-index:100;padding:0 10px}
+#body{display:flex;flex:1;overflow:hidden}
+#sidenav{width:50px;flex-shrink:0;background:var(--bg-panel);border-right:1px solid var(--border-dim);display:flex;flex-direction:column;align-items:center;padding:8px 0;gap:2px;z-index:50}
+#content{flex:1;overflow:hidden;display:flex;flex-direction:column}
+#pwr-strip{flex-shrink:0;display:none}
+#view-area{flex:1;overflow:hidden;position:relative}
+#statusbar{height:22px;background:var(--bg-panel);border-top:1px solid var(--border-dim);display:flex;align-items:center;padding:0 10px;gap:12px;flex-shrink:0}
+.scan-line{position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.03) 2px,rgba(0,0,0,0.03) 4px);pointer-events:none;z-index:9999}
+
+/* ── TOPBAR ── */
+.brand{display:flex;align-items:center;gap:8px;padding:0 10px;border-right:1px solid var(--border-dim);height:100%}
+.brand-icon{width:26px;height:26px;background:linear-gradient(135deg,var(--phosphor) 0%,var(--cyan) 100%);border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;font-family:var(--font-disp);font-size:10px;font-weight:900;color:var(--bg-void);letter-spacing:-1px}
+.brand-name{font-family:var(--font-disp);font-size:12px;font-weight:700;color:var(--phosphor);letter-spacing:1.5px;text-shadow:var(--glow-g)}
+.brand-sub{font-family:var(--font-mono);font-size:8px;color:var(--text-3);letter-spacing:.5px;margin-top:-1px}
+.topbar-right{display:flex;align-items:center;gap:8px;margin-left:auto}
+.status-pill{display:flex;align-items:center;gap:4px;padding:2px 7px;border-radius:var(--r-sm);border:1px solid;font-family:var(--font-mono);font-size:9px;white-space:nowrap}
+.pill-conn{border-color:rgba(0,229,160,.4);color:var(--phosphor);background:rgba(0,229,160,.06)}
+.pill-warn{border-color:rgba(255,179,71,.4);color:var(--amber);background:rgba(255,179,71,.06)}
+.pill-cyan{border-color:rgba(0,212,255,.4);color:var(--cyan);background:rgba(0,212,255,.06)}
+.pill-off{border-color:rgba(255,59,92,.4);color:var(--red);background:rgba(255,59,92,.06)}
+.status-dot{width:5px;height:5px;border-radius:50%;background:currentColor;animation:blink 2s ease infinite}
+.top-btn{display:flex;align-items:center;gap:4px;padding:3px 8px;background:var(--bg-raised);border:1px solid var(--border-mid);border-radius:var(--r-sm);color:var(--text-2);font-family:var(--font-mono);font-size:9px;transition:.15s;cursor:pointer}
+.top-btn:hover{border-color:var(--border-hi);color:var(--text-1)}
+.connect-btn{padding:5px 12px;background:var(--phosphor);border:none;border-radius:var(--r-sm);color:var(--bg-void);font-family:var(--font-ui);font-size:11px;font-weight:700;cursor:pointer;box-shadow:0 0 10px var(--phos-glow);display:flex;align-items:center;gap:4px}
+.connect-btn:hover{background:#00ffc4}
+.disconnect-btn{padding:4px 10px;background:rgba(255,59,92,.15);border:1px solid rgba(255,59,92,.4);border-radius:var(--r-sm);color:var(--red);font-family:var(--font-mono);font-size:9px;cursor:pointer}
+
+/* ── SIDENAV ── */
+.nav-logo{width:28px;height:28px;border-radius:var(--r-sm);background:var(--phosphor);display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--bg-void);font-weight:900;margin-bottom:6px;box-shadow:0 0 12px var(--phos-glow)}
+.nav-item{position:relative;width:34px;height:34px;border-radius:var(--r-sm);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:.15s;border:1px solid transparent;color:var(--text-3)}
+.nav-item:hover{background:var(--bg-raised);color:var(--text-2);border-color:var(--border-dim)}
+.nav-item.active{background:var(--phos-glow);color:var(--phosphor);border-color:var(--border-hi)}
+.nav-tooltip{position:absolute;left:calc(100% + 6px);top:50%;transform:translateY(-50%);background:var(--bg-raised);border:1px solid var(--border-mid);color:var(--text-1);font-family:var(--font-mono);font-size:9px;padding:3px 6px;border-radius:var(--r-sm);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s;z-index:200}
+.nav-item:hover .nav-tooltip{opacity:1}
+.nav-sep{width:26px;height:1px;background:var(--border-dim);margin:3px 0}
+
+/* ── POWER STRIP ── */
+#pwr-strip{background:var(--bg-panel);border-bottom:1px solid var(--border-dim);padding:4px 10px;display:flex;align-items:center;gap:10px}
+.pwr-section{display:flex;align-items:center;gap:6px}
+.pwr-sep{width:1px;height:16px;background:var(--border-dim)}
+.pwr-lbl{font-family:var(--font-mono);font-size:8px;color:var(--text-3);letter-spacing:.8px;text-transform:uppercase;white-space:nowrap}
+.pwr-val{font-family:var(--font-disp);font-size:12px;font-weight:700;min-width:36px;text-align:right}
+.pwr-unit{font-family:var(--font-mono);font-size:8px;color:var(--text-3)}
+.pwr-slider{-webkit-appearance:none;height:3px;background:var(--border-mid);border-radius:2px;cursor:pointer;width:70px;border:none}
+.pwr-slider.g::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:10px;border-radius:50%;background:var(--phosphor);box-shadow:0 0 4px var(--phosphor);cursor:pointer}
+.pwr-slider.o::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:10px;border-radius:50%;background:var(--orange);box-shadow:0 0 4px var(--orange);cursor:pointer}
+.pwr-indicator{display:flex;align-items:center;gap:3px;padding:2px 6px;border-radius:var(--r-sm);border:1px solid;font-family:var(--font-mono);font-size:8px}
+.ind-safe{border-color:rgba(0,229,160,.3);color:var(--phosphor);background:rgba(0,229,160,.06)}
+.ind-warn{border-color:rgba(255,179,71,.3);color:var(--amber);background:rgba(255,179,71,.06)}
+.ind-err{border-color:rgba(255,59,92,.4);color:var(--red);background:rgba(255,59,92,.08)}
+.cur-track{width:60px;height:4px;background:var(--bg-raised);border-radius:2px;overflow:hidden}
+.cur-fill{height:100%;border-radius:2px;transition:width .4s,background .3s}
+.pwr-btn{padding:2px 7px;border-radius:var(--r-sm);font-family:var(--font-mono);font-size:8px;cursor:pointer;border:1px solid}
+.pwr-btn-g{background:rgba(0,229,160,.12);border-color:var(--phos-dim);color:var(--phosphor)}
+.pwr-btn-g:hover{background:rgba(0,229,160,.22)}
+.pwr-btn-r{background:rgba(255,59,92,.12);border-color:rgba(255,59,92,.4);color:var(--red)}
+.pwr-btn-r:hover{background:rgba(255,59,92,.22)}
+.pwr-toggle{width:24px;height:12px;border-radius:6px;background:var(--bg-raised);border:1px solid var(--border-mid);position:relative;transition:.2s;cursor:pointer}
+.pwr-toggle.on{background:rgba(0,229,160,.25);border-color:var(--phos-dim)}
+.pwr-toggle-thumb{position:absolute;top:1px;left:1px;width:8px;height:8px;border-radius:50%;background:var(--text-3);transition:.2s}
+.pwr-toggle.on .pwr-toggle-thumb{left:13px;background:var(--phosphor)}
+
+/* ── STATUS BAR ── */
+.sb-item{display:flex;align-items:center;gap:4px;font-family:var(--font-mono);font-size:9px;color:var(--text-3)}
+.sb-item span{color:var(--text-2)}
+.sb-item.g span{color:var(--phosphor)}
+.sb-item.a span{color:var(--amber)}
+.sb-sep2{width:1px;height:10px;background:var(--border-dim)}
+
+/* ── GENERIC PANEL COMPONENTS ── */
+.panel{background:var(--bg-surface);border:1px solid var(--border-dim);border-radius:var(--r-md);overflow:hidden}
+.panel-head{display:flex;align-items:center;gap:6px;padding:7px 10px;border-bottom:1px solid var(--border-dim);font-family:var(--font-mono);font-size:9px;font-weight:600;letter-spacing:1px;color:var(--text-3);text-transform:uppercase}
+.panel-dot{width:3px;height:12px;border-radius:2px;flex-shrink:0;box-shadow:0 0 4px currentColor}
+.panel-body{padding:8px 10px}
+.section-title{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.section-accent{width:3px;height:12px;background:var(--phosphor);border-radius:2px;box-shadow:0 0 5px var(--phosphor)}
+.section-lbl{font-family:var(--font-disp);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3)}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:var(--r-sm);font-family:var(--font-mono);font-size:10px;font-weight:500;cursor:pointer;transition:.15s;border:1px solid;white-space:nowrap;letter-spacing:.04em}
+.btn-primary{background:rgba(0,229,160,.12);border-color:var(--phos-dim);color:var(--phosphor)}
+.btn-primary:hover{background:rgba(0,229,160,.2);box-shadow:var(--glow-g)}
+.btn-ghost{background:transparent;border-color:var(--border-mid);color:var(--text-2)}
+.btn-ghost:hover{border-color:rgba(0,229,160,.3);color:var(--text-1);background:var(--bg-hover)}
+.btn-cyan{background:rgba(0,212,255,.12);border-color:rgba(0,212,255,.3);color:var(--cyan)}
+.btn-cyan:hover{background:rgba(0,212,255,.22)}
+.btn-amber{background:rgba(255,179,71,.12);border-color:rgba(255,179,71,.3);color:var(--amber)}
+.btn-amber:hover{background:rgba(255,179,71,.22)}
+.btn-red{background:rgba(255,59,92,.12);border-color:rgba(255,59,92,.35);color:var(--red)}
+.btn-red:hover{background:rgba(255,59,92,.22)}
+.btn-purple{background:rgba(155,109,255,.12);border-color:rgba(155,109,255,.3);color:var(--purple)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn-sm{padding:3px 8px;font-size:9px}
+.btn-full{width:100%}
+
+/* ── BADGE ── */
+.badge{display:inline-flex;align-items:center;gap:2px;padding:1px 5px;border-radius:var(--r-sm);border:1px solid;font-family:var(--font-mono);font-size:8px;font-weight:600;letter-spacing:.06em;white-space:nowrap}
+
+/* ── FORMS ── */
+.field{margin-bottom:6px}
+.field-lbl{display:block;font-family:var(--font-mono);font-size:8px;color:var(--text-3);letter-spacing:.5px;text-transform:uppercase;margin-bottom:2px}
+.field-input{width:100%;padding:4px 6px;font-size:10px;border-radius:var(--r-sm);background:var(--bg-input)}
+.field-row{display:flex;gap:4px}
+.field-row .field{flex:1;margin-bottom:0}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:2px 0}
+.toggle-lbl{font-family:var(--font-mono);font-size:9px;color:var(--text-2)}
+.tog{position:relative;width:26px;height:13px;border-radius:6px;background:var(--bg-raised);border:1px solid var(--border-mid);cursor:pointer;transition:.2s;flex-shrink:0}
+.tog.on{background:rgba(0,229,160,.25);border-color:var(--phos-dim)}
+.tog-thumb{position:absolute;top:2px;left:2px;width:9px;height:9px;border-radius:50%;background:var(--text-3);transition:.2s}
+.tog.on .tog-thumb{left:14px;background:var(--phosphor);box-shadow:0 0 4px var(--phosphor)}
+.slider-range{-webkit-appearance:none;width:100%;height:3px;background:var(--border-mid);border-radius:2px;cursor:pointer;border:none}
+.slider-range::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:10px;border-radius:50%;background:var(--phosphor);box-shadow:0 0 4px var(--phosphor);cursor:pointer}
+
+/* ── PROGRESS ── */
+.progress-track{width:100%;height:5px;background:var(--bg-raised);border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;border-radius:3px;transition:width .15s linear;position:relative}
+.progress-fill.animated::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent,transparent 8px,rgba(255,255,255,.15) 8px,rgba(255,255,255,.15) 16px);background-size:40px 100%;animation:flow .8s linear infinite}
+
+/* ── STAT CARDS ── */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat-card{background:var(--bg-surface);border:1px solid var(--border-dim);border-radius:var(--r-md);padding:10px}
+.stat-val{font-family:var(--font-disp);font-size:22px;font-weight:800;line-height:1}
+.stat-lbl{font-family:var(--font-disp);font-size:8px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3);margin-top:4px}
+.stat-sub{font-family:var(--font-mono);font-size:8px;color:var(--text-3);margin-top:2px}
+
+/* ── CHIP DB TABLE ── */
+.chip-table{width:100%;border-collapse:collapse;font-family:var(--font-mono);font-size:10px}
+.chip-table th{padding:7px 8px;text-align:left;color:var(--text-3);font-size:8px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid var(--border-dim);background:var(--bg-base);white-space:nowrap;position:sticky;top:0;z-index:10}
+.chip-table td{padding:6px 8px;border-bottom:1px solid var(--border-dim);vertical-align:middle}
+.chip-table tr:hover td{background:var(--bg-hover)}
+.chip-table tr.selected td{background:var(--phos-glow)}
+
+/* ── LOG ── */
+.log-panel{background:var(--bg-void);border:1px solid var(--border-dim);border-radius:var(--r-sm);font-family:var(--font-mono);font-size:9px;line-height:1.6;overflow-y:auto;padding:6px 8px}
+.log-line{display:flex;gap:6px}
+.log-ts{color:var(--text-3);flex-shrink:0;font-size:8px}
+
+/* ── HEX EDITOR ── */
+.hex-grid{display:grid;grid-template-columns:90px repeat(16,24px) 1fr;font-family:var(--font-mono);font-size:10px}
+.hex-cell{text-align:center;padding:1px 0;border-radius:2px;cursor:pointer;transition:.1s}
+.hex-cell:hover{background:var(--bg-raised);color:var(--phosphor)}
+.hex-cell.sel{background:var(--phosphor);color:var(--bg-void)}
+.hex-cell.zero{color:var(--text-3)}
+.hex-cell.ff{color:rgba(255,59,92,.5)}
+.hex-cell.mod{color:var(--amber);background:rgba(255,179,71,.1)}
+
+/* ── OSC ── */
+.osc-canvas-wrap{flex:1;background:#020810;border:1px solid var(--border-mid);border-radius:var(--r-md);position:relative;overflow:hidden;min-height:0}
+.osc-canvas-wrap::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 39px,rgba(0,229,160,.04) 39px,rgba(0,229,160,.04) 40px),repeating-linear-gradient(90deg,transparent,transparent 39px,rgba(0,229,160,.04) 39px,rgba(0,229,160,.04) 40px);pointer-events:none}
+.meas-card{background:var(--bg-panel);border:1px solid var(--border-dim);border-radius:var(--r-sm);padding:4px 6px}
+.meas-lbl{font-family:var(--font-mono);font-size:7px;color:var(--text-3);letter-spacing:.5px;text-transform:uppercase}
+.meas-val{font-family:var(--font-disp);font-size:12px;font-weight:700;margin-top:1px}
+
+/* ── GEN WAVEFORM BTN ── */
+.wf-btn{display:flex;align-items:center;gap:6px;padding:5px 8px;background:var(--bg-panel);border:1px solid var(--border-dim);border-radius:var(--r-sm);cursor:pointer;font-family:var(--font-mono);font-size:9px;color:var(--text-2);transition:.15s}
+.wf-btn:hover{border-color:var(--border-hi);color:var(--text-1)}
+.wf-btn.active{border-color:var(--amber);color:var(--amber);background:rgba(255,179,71,.08)}
+
+/* ── LA ── */
+.la-ch{height:30px;display:flex;align-items:center;gap:4px;padding:0 6px;border-bottom:1px solid var(--border-dim);cursor:pointer}
+.la-ch:hover{background:var(--bg-raised)}
+.la-ch-num{width:18px;font-family:var(--font-mono);font-size:8px;color:var(--text-3);text-align:right}
+.la-ch-lbl{flex:1;font-family:var(--font-mono);font-size:9px;font-weight:500}
+.la-ch-bar{width:3px;height:16px;border-radius:2px;flex-shrink:0}
+.la-decode-token{display:inline-flex;align-items:center;justify-content:center;padding:0 4px;height:15px;border-radius:3px;font-size:8px;white-space:nowrap;flex-shrink:0;font-family:var(--font-mono);border:1px solid}
+
+/* ── PROTOCOL ANALYZER ── */
+.pa-table th{padding:6px 7px;text-align:left;color:var(--text-3);font-size:8px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid var(--border-dim);background:var(--bg-base);position:sticky;top:0;z-index:10}
+.pa-table td{padding:5px 7px;border-bottom:1px solid var(--border-dim);vertical-align:middle}
+.pa-table tr:hover td{background:var(--bg-hover);cursor:pointer}
+.pa-table tr.sel td{background:var(--phos-glow)}
+.sig-row{display:flex;align-items:center;gap:8px;height:24px}
+.sig-name{font-family:var(--font-mono);font-size:9px;width:32px;flex-shrink:0}
+.sig-wave{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:2px;flex:1;overflow:hidden;white-space:nowrap}
+
+/* ── DASHBOARD TABS ── */
+.dash-tab{display:flex;align-items:center;gap:5px;padding:0 14px;height:32px;cursor:pointer;font-family:var(--font-mono);font-size:9px;font-weight:500;letter-spacing:.04em;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap;user-select:none;color:var(--text-3)}
+.dash-tab:hover{color:var(--text-2);background:rgba(0,229,160,.03)}
+.dash-tab.active{color:var(--phosphor);border-bottom-color:var(--phosphor);background:rgba(0,229,160,.05)}
+
+/* ── DASHBOARD HERO ── */
+.hero-banner{background:linear-gradient(135deg,#0d1a14 0%,#0a1520 60%,#0d1a20 100%);border:1px solid var(--border-hi);border-radius:var(--r-md);padding:14px 16px;position:relative;overflow:hidden}
+.hero-bg-circle{position:absolute;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(0,229,160,.06) 0%,transparent 70%);right:-40px;top:-40px}
+.hero-title{font-family:var(--font-disp);font-size:18px;font-weight:800;color:var(--phosphor);letter-spacing:.02em;margin-bottom:6px;text-shadow:var(--glow-g)}
+.hero-sub{font-size:11px;color:var(--text-2);line-height:1.5;max-width:480px}
+.proto-tag{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:var(--r-sm);border:1px solid;font-family:var(--font-mono);font-size:9px;font-weight:600;margin:2px}
+.proto-grid-card{background:var(--bg-void);border:1px solid;border-radius:var(--r-sm);padding:8px;transition:.15s}
+
+/* ── OP BTNS ── */
+.op-btn{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--r-sm);border:1px solid var(--border-dim);background:var(--bg-void);cursor:pointer;transition:.15s;text-align:left;width:100%}
+.op-btn:hover{border-color:var(--border-hi);background:var(--bg-hover)}
+.op-btn:disabled{opacity:.35;cursor:not-allowed}
+.op-icon{font-size:16px}
+.op-lbl{font-family:var(--font-ui);font-size:11px;font-weight:600}
+.op-desc{font-family:var(--font-mono);font-size:9px;color:var(--text-3)}
+
+/* ── FIRMWARE ── */
+.fw-card{background:var(--bg-void);border:1px solid var(--border-dim);border-radius:var(--r-sm);padding:8px 10px;margin-bottom:6px;transition:.15s}
+.fw-card.current{border-color:rgba(0,229,160,.4);background:rgba(0,229,160,.04)}
+.fw-v{font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--phosphor)}
+.fw-date{font-family:var(--font-mono);font-size:9px;color:var(--text-3)}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(5,8,9,.85);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:1000;display:none}
+.modal-overlay.open{display:flex}
+.modal{background:var(--bg-surface);border:1px solid var(--border-hi);border-radius:var(--r-md);width:380px;box-shadow:0 0 40px rgba(0,229,160,.1);animation:fadeIn .2s ease}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--border-dim)}
+.modal-title{font-family:var(--font-disp);font-size:10px;color:var(--phosphor);letter-spacing:1px}
+.modal-close{background:none;border:none;color:var(--text-3);cursor:pointer;font-size:14px}
+.modal-close:hover{color:var(--text-1)}
+.modal-body{padding:12px 14px}
+
+/* ── CHIP INFO CARD ── */
+.chip-info-card{display:flex;align-items:center;gap:10px;background:var(--bg-panel);border:1px solid var(--border-dim);border-radius:var(--r-md);padding:8px 12px;flex:1}
+.chip-info-icon{width:32px;height:32px;background:linear-gradient(135deg,rgba(0,229,160,.15),rgba(0,212,255,.1));border:1px solid var(--border-mid);border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.chip-name{font-family:var(--font-mono);font-size:13px;font-weight:600;color:var(--text-1)}
+.chip-meta{display:flex;gap:8px;font-family:var(--font-mono);font-size:8px;color:var(--text-3);margin-top:2px}
+.chip-meta b{color:var(--text-2)}
+
+/* ── ZIF MAP ── */
+.zif-map{background:var(--bg-void);border:1px solid var(--border-dim);border-radius:var(--r-sm);padding:6px;font-family:var(--font-mono);font-size:8px}
+.zif-row{display:flex;align-items:center;gap:3px;color:var(--text-3);margin:1px 0}
+.zif-pin{width:14px;text-align:right;color:var(--text-2);font-size:8px}
+.zif-line{flex:1;height:1px;background:var(--border-dim)}
+.zif-body{width:16px;height:4px;background:var(--border-mid);border-radius:2px}
+.zif-fn{min-width:28px;text-align:center;padding:0 3px;border-radius:2px;font-size:7px}
+.zif-sck{background:rgba(0,212,255,.12);color:var(--cyan)}
+.zif-mosi{background:rgba(0,229,160,.12);color:var(--phosphor)}
+.zif-miso{background:rgba(155,109,255,.15);color:var(--purple)}
+.zif-cs{background:rgba(255,59,92,.12);color:var(--red)}
+.zif-vcc{background:rgba(0,229,160,.2);color:var(--phosphor);font-weight:700}
+.zif-gnd{color:var(--text-3)}
+.zif-rst{background:rgba(255,179,71,.12);color:var(--amber)}
+
+/* ── MISC ── */
+.flex{display:flex}.frow{flex-direction:row}.fcol{flex-direction:column}.gap4{gap:4px}.gap6{gap:6px}.gap8{gap:8px}.gap10{gap:10px}.gap12{gap:12px}.gap16{gap:16px}
+.flex1{flex:1}.mla{margin-left:auto}.mt8{margin-top:8px}.mt12{margin-top:12px}.mb8{margin-bottom:8px}.mb12{margin-bottom:12px}
+.nowrap{white-space:nowrap}.mono{font-family:var(--font-mono)}.disp{font-family:var(--font-disp)}
+.overflow-y{overflow-y:auto}.overflow-h{overflow:hidden}
+.h100{height:100%}.pad16{padding:16px}.pad20{padding:20px}
+.view-wrap{padding:10px;height:100%;overflow-y:auto;display:flex;flex-direction:column;gap:10px;animation:fadeIn .2s ease}
+
+/* ── CONNECT MODAL STEPS ── */
+.conn-step{display:flex;align-items:center;gap:10px;font-family:var(--font-mono);font-size:12px;padding:4px 0}
+</style>
 </head>
 <body>
-    <header>
-        <div class="container">
-            <div class="logo">
-                <div class="logo-icon">U</div>
-                <div>
-                    <h1>UHPEngine</h1>
-                    <span>Universal Hardware Programmer</span>
-                </div>
-            </div>
-        </div>
-    </header>
-    
-    <div class="container">
-        <div class="grid">
-            <div class="card">
-                <div class="card-header">
-                    <span class="card-title">System Status</span>
-                    <span id="statusBadge" class="status-badge status-ok">Connected</span>
-                </div>
-                <div class="stat-grid">
-                    <div class="stat">
-                        <div class="stat-label">VCC</div>
-                        <div id="vccValue" class="stat-value">3300 mV</div>
-                    </div>
-                    <div class="stat">
-                        <div class="stat-label">Current</div>
-                        <div id="currentValue" class="stat-value">0 mA</div>
-                    </div>
-                    <div class="stat">
-                        <div class="stat-label">Temperature</div>
-                        <div id="tempValue" class="stat-value">25 °C</div>
-                    </div>
-                    <div class="stat">
-                        <div class="stat-label">Uptime</div>
-                        <div id="uptimeValue" class="stat-value">0:00:00</div>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="card">
-                <div class="card-header">
-                    <span class="card-title">Detected Chip</span>
-                </div>
-                <div class="chip-display">
-                    <div id="chipName" class="chip-name">No chip detected</div>
-                    <div id="chipMeta" class="chip-meta">Connect a chip and click Detect</div>
-                </div>
-                <div class="btn-group" style="margin-top: 15px;">
-                    <button class="btn btn-primary" onclick="detectChip()">Detect Chip</button>
-                </div>
-            </div>
-            
-            <div class="card">
-                <div class="card-header">
-                    <span class="card-title">Pin Matrix (16 pins)</span>
-                </div>
-                <div class="pin-matrix" id="pinMatrix">
-                    <!-- Generated by JS -->
-                </div>
-            </div>
-        </div>
-        
-        <div class="tabs">
-            <button class="tab active" data-tab="flash">Flash Operations</button>
-            <button class="tab" data-tab="debug">ARM Debug</button>
-            <button class="tab" data-tab="protocol">Protocol Tools</button>
-            <button class="tab" data-tab="settings">Settings</button>
-        </div>
-        
-        <div id="flash" class="tab-content active">
-            <div class="card">
-                <div class="card-header">
-                    <span class="card-title">Flash Memory Operations</span>
-                </div>
-                <div class="btn-group">
-                    <button class="btn btn-primary" onclick="readFlash()">Read</button>
-                    <button class="btn btn-primary" onclick="writeFlash()">Write</button>
-                    <button class="btn btn-danger" onclick="eraseFlash()">Erase</button>
-                    <button class="btn btn-primary" onclick="verifyFlash()">Verify</button>
-                </div>
-                <div class="form-group" style="margin-top: 20px;">
-                    <label class="form-label">Address (hex)</label>
-                    <input type="text" id="flashAddress" class="form-input" value="0x00000">
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Length (bytes)</label>
-                    <input type="number" id="flashLength" class="form-input" value="4096">
-                </div>
-                <div class="progress-bar" id="flashProgress" style="display: none;">
-                    <div class="progress-fill" id="flashProgressFill" style="width: 0%"></div>
-                </div>
-            </div>
-        </div>
-        
-        <div id="debug" class="tab-content">
-            <div class="card">
-                <div class="card-header">
-                    <span class="card-title">ARM Debug Interface (SWD)</span>
-                </div>
-                <div class="btn-group">
-                    <button class="btn btn-primary" onclick="debugConnect()">Connect</button>
-                    <button class="btn btn-danger" onclick="debugDisconnect()">Disconnect</button>
-                    <button class="btn btn-primary" onclick="debugHalt()">Halt</button>
-                    <button class="btn btn-primary" onclick="debugResume()">Resume</button>
-                    <button class="btn btn-primary" onclick="debugReset()">Reset</button>
-                </div>
-                <div class="grid" style="margin-top: 20px;">
-                    <div>
-                        <div class="form-label">Registers</div>
-                        <div class="memory-view" id="registerView">
-                            R0: 0x00000000  R1: 0x00000000
-                            R2: 0x00000000  R3: 0x00000000
-                        </div>
-                    </div>
-                    <div>
-                        <div class="form-label">Memory View</div>
-                        <div class="memory-view" id="memoryView">
-                            Address: <input type="text" id="memAddress" class="form-input" style="width: 120px; display: inline;">
-                            <button class="btn btn-primary" onclick="readMemory()">Read</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        
-        <div id="protocol" class="tab-content">
-            <div class="grid">
-                <div class="card">
-                    <div class="card-header">
-                        <span class="card-title">SPI Transfer</span>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Data (hex)</label>
-                        <input type="text" id="spiData" class="form-input" placeholder="9F 00 00 00">
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Frequency (Hz)</label>
-                        <input type="number" id="spiFreq" class="form-input" value="8000000">
-                    </div>
-                    <button class="btn btn-primary" onclick="spiTransfer()">Transfer</button>
-                </div>
-                
-                <div class="card">
-                    <div class="card-header">
-                        <span class="card-title">I2C Transfer</span>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Address (hex)</label>
-                        <input type="text" id="i2cAddr" class="form-input" value="50">
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Data (hex)</label>
-                        <input type="text" id="i2cData" class="form-input" placeholder="00 10 00">
-                    </div>
-                    <div class="btn-group">
-                        <button class="btn btn-primary" onclick="i2cWrite()">Write</button>
-                        <button class="btn btn-primary" onclick="i2cRead()">Read</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-        
-        <div id="settings" class="tab-content">
-            <div class="card">
-                <div class="card-header">
-                    <span class="card-title">Settings</span>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Target Voltage (mV)</label>
-                    <select id="targetVoltage" class="form-input">
-                        <option value="1200">1.2V</option>
-                        <option value="1500">1.5V</option>
-                        <option value="1800">1.8V</option>
-                        <option value="2000">2.0V</option>
-                        <option value="2500">2.5V</option>
-                        <option value="3000">3.0V</option>
-                        <option value="3300" selected>3.3V</option>
-                        <option value="3600">3.6V</option>
-                        <option value="5000">5.0V</option>
-                    </select>
-                </div>
-                <button class="btn btn-primary" onclick="setVoltage()">Apply Voltage</button>
-                
-                <div class="form-group" style="margin-top: 20px;">
-                    <label class="form-label">Firmware Update</label>
-                    <input type="file" id="firmwareFile" class="form-input">
-                    <button class="btn btn-primary" style="margin-top: 10px;" onclick="updateFirmware()">Update Firmware</button>
-                </div>
-            </div>
-        </div>
-        
-        <div class="card" style="margin-top: 20px;">
-            <div class="card-header">
-                <span class="card-title">Console Log</span>
-                <button class="btn btn-primary" onclick="clearLog()">Clear</button>
-            </div>
-            <div class="log-output" id="logOutput"></div>
-        </div>
+<div class="scan-line"></div>
+<div id="app">
+
+<!-- TOP BAR -->
+<div id="topbar">
+  <div class="brand">
+    <div class="brand-icon">UL</div>
+    <div>
+      <div class="brand-name">UNILAB PRO</div>
+      <div class="brand-sub">v2.0 • ESP32-S3 + RP2350B • OPEN SOURCE</div>
     </div>
-    
-    <script>
-        // Initialize pin matrix
-        const pins = ['HI-Z', 'HI-Z', 'HI-Z', 'HI-Z', 'HI-Z', 'HI-Z', 'HI-Z', 'HI-Z',
-                      'HI-Z', 'HI-Z', 'HI-Z', 'HI-Z', 'HI-Z', 'HI-Z', 'HI-Z', 'HI-Z'];
-        
-        function renderPins() {
-            const matrix = document.getElementById('pinMatrix');
-            matrix.innerHTML = pins.map((state, i) => 
-                `<div class="pin ${state.toLowerCase()}">
-                    <span class="pin-number">${i}</span>
-                    <span>${state}</span>
-                </div>`
-            ).join('');
-        }
-        renderPins();
-        
-        // Tab switching
-        document.querySelectorAll('.tab').forEach(tab => {
-            tab.addEventListener('click', () => {
-                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-                tab.classList.add('active');
-                document.getElementById(tab.dataset.tab).classList.add('active');
-            });
-        });
-        
-        // Logging
-        function log(message, type = 'info') {
-            const output = document.getElementById('logOutput');
-            const time = new Date().toLocaleTimeString();
-            output.innerHTML += `<span class="log-line ${type}">[${time}] ${message}</span>\n`;
-            output.scrollTop = output.scrollHeight;
-        }
-        
-        function clearLog() {
-            document.getElementById('logOutput').innerHTML = '';
-        }
-        
-        // API calls
-        async function api(endpoint, method = 'GET', data = null) {
-            try {
-                const response = await fetch(`/api/v1${endpoint}`, {
-                    method,
-                    headers: { 'Content-Type': 'application/json' },
-                    body: data ? JSON.stringify(data) : null
-                });
-                return await response.json();
-            } catch (error) {
-                log(`API Error: ${error.message}`, 'error');
-                return null;
-            }
-        }
-        
-        // System status
-        async function updateStatus() {
-            const status = await api('/status');
-            if (status) {
-                document.getElementById('vccValue').textContent = status.vcc_mv + ' mV';
-                document.getElementById('currentValue').textContent = status.current_ma + ' mA';
-                document.getElementById('tempValue').textContent = status.temperature_c + ' °C';
-                
-                const hours = Math.floor(status.uptime_seconds / 3600);
-                const mins = Math.floor((status.uptime_seconds % 3600) / 60);
-                const secs = status.uptime_seconds % 60;
-                document.getElementById('uptimeValue').textContent = 
-                    `${hours}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-                
-                const badge = document.getElementById('statusBadge');
-                if (status.status === 0) {
-                    badge.textContent = 'OK';
-                    badge.className = 'status-badge status-ok';
-                } else {
-                    badge.textContent = 'Error';
-                    badge.className = 'status-badge status-error';
-                }
-            }
-        }
-        
-        // Chip detection
-        async function detectChip() {
-            log('Detecting chip...', 'info');
-            const result = await api('/chip/detect', 'POST');
-            if (result && result.chip) {
-                document.getElementById('chipName').textContent = result.chip.name;
-                document.getElementById('chipMeta').textContent = 
-                    `${result.chip.manufacturer} - ${result.chip.size_bytes / 1024 / 1024}MB`;
-                log(`Detected: ${result.chip.name}`, 'success');
-            } else {
-                document.getElementById('chipName').textContent = 'No chip detected';
-                document.getElementById('chipMeta').textContent = 'Try connecting a chip';
-                log('No chip detected', 'warning');
-            }
-        }
-        
-        // Flash operations
-        async function readFlash() {
-            const addr = parseInt(document.getElementById('flashAddress').value);
-            const len = parseInt(document.getElementById('flashLength').value);
-            
-            log(`Reading ${len} bytes from 0x${addr.toString(16)}...`);
-            document.getElementById('flashProgress').style.display = 'block';
-            
-            const result = await api('/flash/read', 'POST', { address: addr, length: len });
-            if (result) {
-                log(`Read completed: ${len} bytes`, 'success');
-            }
-            
-            document.getElementById('flashProgress').style.display = 'none';
-        }
-        
-        async function writeFlash() {
-            log('Writing flash... (select file first)', 'info');
-        }
-        
-        async function eraseFlash() {
-            const addr = parseInt(document.getElementById('flashAddress').value);
-            const len = parseInt(document.getElementById('flashLength').value);
-            
-            log(`Erasing ${len} bytes at 0x${addr.toString(16)}...`);
-            const result = await api('/flash/erase', 'POST', { address: addr, length: len, type: 'sector' });
-            if (result) {
-                log('Erase completed', 'success');
-            }
-        }
-        
-        async function verifyFlash() {
-            log('Verifying flash...', 'info');
-        }
-        
-        // Debug operations
-        async function debugConnect() {
-            log('Connecting via SWD...', 'info');
-            const result = await api('/debug/connect', 'POST');
-            if (result) {
-                log('SWD Connected', 'success');
-            }
-        }
-        
-        async function debugDisconnect() {
-            log('Disconnecting...', 'info');
-        }
-        
-        async function debugHalt() {
-            log('Halting CPU...', 'info');
-            await api('/debug/halt', 'POST');
-        }
-        
-        async function debugResume() {
-            log('Resuming CPU...', 'info');
-            await api('/debug/resume', 'POST');
-        }
-        
-        async function debugReset() {
-            log('Resetting target...', 'info');
-            await api('/debug/reset', 'POST');
-        }
-        
-        async function readMemory() {
-            const addr = parseInt(document.getElementById('memAddress').value);
-            log(`Reading memory at 0x${addr.toString(16)}...`, 'info');
-        }
-        
-        // Protocol tools
-        async function spiTransfer() {
-            const data = document.getElementById('spiData').value;
-            const freq = parseInt(document.getElementById('spiFreq').value);
-            log(`SPI transfer: ${data} @ ${freq}Hz`, 'info');
-        }
-        
-        async function i2cWrite() {
-            const addr = document.getElementById('i2cAddr').value;
-            const data = document.getElementById('i2cData').value;
-            log(`I2C write to 0x${addr}: ${data}`, 'info');
-        }
-        
-        async function i2cRead() {
-            const addr = document.getElementById('i2cAddr').value;
-            log(`I2C read from 0x${addr}`, 'info');
-        }
-        
-        // Settings
-        async function setVoltage() {
-            const voltage = document.getElementById('targetVoltage').value;
-            log(`Setting voltage to ${voltage} mV...`, 'info');
-        }
-        
-        async function updateFirmware() {
-            log('Firmware update coming soon...', 'info');
-        }
-        
-        // Initialize
-        log('UHPEngine Web Interface initialized', 'success');
-        updateStatus();
-        setInterval(updateStatus, 2000);
-    </script>
+  </div>
+
+  <div class="topbar-right">
+    <div class="status-pill pill-off" id="connPill">
+      <div class="status-dot"></div>
+      <span id="connLabel">NOT CONNECTED</span>
+    </div>
+    <div class="status-pill pill-warn" id="vccPill">
+      <div class="status-dot"></div>
+      Vcc: <span id="topVcc">0.00</span> V
+    </div>
+    <div class="status-pill pill-cyan" id="curPill">
+      <div class="status-dot" style="background:var(--cyan)"></div>
+      I: <span id="topCur">0</span> mA
+    </div>
+    <div class="status-pill pill-conn" id="wifiPill" style="cursor:pointer" onclick="document.getElementById('settingsModal').classList.add('open')">
+      <div class="status-dot"></div>
+      192.168.4.1 · WiFi AP
+    </div>
+    <div id="connBtnWrap">
+      <button class="connect-btn" onclick="document.getElementById('connectModal').classList.add('open')">
+        ⚡ Connect Device
+      </button>
+    </div>
+    <button class="top-btn" onclick="document.getElementById('settingsModal').classList.add('open')">⚙ Settings</button>
+    <button class="top-btn" onclick="document.getElementById('aboutModal').classList.add('open')">ℹ About</button>
+  </div>
+</div>
+
+<!-- BODY -->
+<div id="body">
+
+<!-- SIDE NAV -->
+<div id="sidenav">
+  <div class="nav-logo">⊕</div>
+  <div class="nav-item active" id="nav-dashboard" onclick="switchView('dashboard')">◈<span class="nav-tooltip">Dashboard</span></div>
+  <div class="nav-item" id="nav-chips" onclick="switchView('chips')">⊞<span class="nav-tooltip">Chip Database</span></div>
+  <div class="nav-item" id="nav-operations" onclick="switchView('operations')">▶<span class="nav-tooltip">Operations</span></div>
+  <div class="nav-item" id="nav-hexeditor" onclick="switchView('hexeditor')">≡<span class="nav-tooltip">Hex Editor</span></div>
+  <div class="nav-sep"></div>
+  <div class="nav-item" id="nav-la" onclick="switchView('la')">〜<span class="nav-tooltip">Logic Analyzer</span></div>
+  <div class="nav-item" id="nav-osc" onclick="switchView('osc')">∿<span class="nav-tooltip">Oscilloscope</span></div>
+  <div class="nav-item" id="nav-gen" onclick="switchView('gen')">◌<span class="nav-tooltip">Signal Generator</span></div>
+  <div class="nav-item" id="nav-analyzer" onclick="switchView('analyzer')">⬡<span class="nav-tooltip">Protocol Analyzer</span></div>
+  <div class="nav-sep"></div>
+  <div class="nav-item" id="nav-firmware" onclick="switchView('firmware')">↑<span class="nav-tooltip">Firmware Manager</span></div>
+  <div class="nav-item" id="nav-settings" onclick="switchView('settings')">◎<span class="nav-tooltip">Settings</span></div>
+</div>
+
+<div id="content">
+  <!-- POWER STRIP (shown for prog-related views) -->
+  <div id="pwr-strip">
+    <div class="pwr-section">
+      <span class="pwr-lbl">Vcc</span>
+      <input type="range" class="pwr-slider g" min="12" max="55" value="0" id="vccSlider" oninput="updateVcc(this.value)" step="1">
+      <span class="pwr-val" id="vccVal" style="color:var(--phosphor)">0.00</span>
+      <span class="pwr-unit">V</span>
+    </div>
+    <div class="pwr-sep"></div>
+    <div class="pwr-section">
+      <span class="pwr-lbl">Vpp HV</span>
+      <div class="pwr-toggle" id="vppToggle" onclick="toggleVpp()"><div class="pwr-toggle-thumb"></div></div>
+      <input type="range" class="pwr-slider o" min="50" max="140" value="120" id="vppSlider" oninput="updateVpp(this.value)" step="1" disabled>
+      <span class="pwr-val" id="vppVal" style="color:var(--orange);opacity:.4">12.0 V</span>
+    </div>
+    <div class="pwr-sep"></div>
+    <div class="pwr-section">
+      <span class="pwr-lbl">Current</span>
+      <div class="cur-track"><div class="cur-fill" id="curBar" style="width:0%;background:var(--phosphor)"></div></div>
+      <span class="pwr-val" id="curVal" style="color:var(--cyan)">0</span>
+      <span class="pwr-unit">mA</span>
+    </div>
+    <div class="pwr-sep"></div>
+    <div class="pwr-section">
+      <div class="pwr-indicator ind-safe" id="pwrInd"><div class="status-dot"></div>SAFE</div>
+    </div>
+    <div class="pwr-sep"></div>
+    <div class="pwr-section" style="margin-left:auto;gap:6px">
+      <button class="pwr-btn pwr-btn-g" onclick="runAutoDetect()">⚡ AUTO-DETECT</button>
+      <button class="pwr-btn pwr-btn-r" onclick="emergencyOff()">⏹ VCC OFF</button>
+    </div>
+  </div>
+
+  <div id="view-area"></div>
+</div>
+</div>
+
+<!-- STATUS BAR -->
+<div id="statusbar">
+  <div class="sb-item g">STATUS:<span id="sbStatus">IDLE</span></div>
+  <div class="sb-sep2"></div>
+  <div class="sb-item">CHIP:<span id="sbChip">—</span></div>
+  <div class="sb-sep2"></div>
+  <div class="sb-item">IFACE:<span id="sbIface">—</span></div>
+  <div class="sb-sep2"></div>
+  <div class="sb-item a">ADDR:<span id="sbAddr">0x000000</span></div>
+  <div class="sb-sep2"></div>
+  <div class="sb-item">CPU:<span>ESP32-S3 240MHz</span></div>
+  <div class="sb-sep2"></div>
+  <div class="sb-item">PIO:<span>RP2350B 150MHz</span></div>
+  <div class="sb-sep2"></div>
+  <div class="sb-item">IPC:<span>SPI 40MHz DMA</span></div>
+  <div style="margin-left:auto" class="sb-item">MEM:<span>47%</span></div>
+  <div class="sb-sep2"></div>
+  <div class="sb-item"><span id="clock" style="color:var(--phosphor);font-weight:500">--:--:--</span></div>
+</div>
+
+</div><!-- /app -->
+
+<!-- ═══ MODALS ═══ -->
+
+<!-- CONNECT MODAL -->
+<div class="modal-overlay" id="connectModal">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="modal-title">⚡ CONNECT DEVICE</span>
+      <button class="modal-close" onclick="document.getElementById('connectModal').classList.remove('open')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="font-family:var(--font-mono);font-size:10px;color:var(--text-3);margin-bottom:14px">
+        Primary: WiFi AP · 192.168.4.1 &nbsp;|&nbsp; Fallback: USB CDC /dev/ttyACM0
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px" id="connSteps">
+        <div class="conn-step"><span style="color:var(--text-3)">○</span><span style="color:var(--text-3)">Probing WiFi AP at 192.168.4.1…</span></div>
+        <div class="conn-step"><span style="color:var(--text-3)">○</span><span style="color:var(--text-3)">ESP32-S3 handshake…</span></div>
+        <div class="conn-step"><span style="color:var(--text-3)">○</span><span style="color:var(--text-3)">RP2350B IPC bridge sync…</span></div>
+        <div class="conn-step"><span style="color:var(--text-3)">○</span><span style="color:var(--text-3)">Loading chip database…</span></div>
+      </div>
+      <button class="btn btn-primary btn-full mt12" id="startConnBtn" onclick="startConnect()">Connect</button>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal" style="width:460px">
+    <div class="modal-head">
+      <span class="modal-title">⚙ SETTINGS</span>
+      <button class="modal-close" onclick="document.getElementById('settingsModal').classList.remove('open')">✕</button>
+    </div>
+    <div class="modal-body" style="max-height:70vh;overflow-y:auto">
+      <div style="font-family:var(--font-mono);font-size:9px;color:var(--text-3);letter-spacing:.8px;text-transform:uppercase;margin-bottom:10px">▸ WiFi Connection</div>
+      <div class="field"><label class="field-lbl">Primary Mode</label>
+        <select class="field-input"><option selected>WiFi AP (192.168.4.1) — no drivers</option><option>WiFi Client (join network)</option><option>USB CDC (fallback)</option></select>
+      </div>
+      <div class="field-row mb8">
+        <div class="field"><label class="field-lbl">SSID</label><input class="field-input" value="UniLab-Pro-01"></div>
+        <div class="field"><label class="field-lbl">Password</label><input class="field-input" type="password" value="unilab2024"></div>
+      </div>
+      <div style="font-family:var(--font-mono);font-size:9px;color:var(--text-3);letter-spacing:.8px;text-transform:uppercase;margin:14px 0 10px;border-top:1px solid var(--border-dim);padding-top:12px">▸ Hardware</div>
+      <div class="toggle-row"><span class="toggle-lbl">Auto-detect chip on connect (JEDEC scan)</span><div class="tog on" onclick="this.classList.toggle('on')"><div class="tog-thumb"></div></div></div>
+      <div class="toggle-row"><span class="toggle-lbl">INA219 overcurrent protection</span><div class="tog on" onclick="this.classList.toggle('on')"><div class="tog-thumb"></div></div></div>
+      <div class="toggle-row"><span class="toggle-lbl">Vcc → 0V after operation completes</span><div class="tog on" onclick="this.classList.toggle('on')"><div class="tog-thumb"></div></div></div>
+      <div class="toggle-row"><span class="toggle-lbl">Standalone mode (SD card required)</span><div class="tog" onclick="this.classList.toggle('on')"><div class="tog-thumb"></div></div></div>
+      <div style="font-family:var(--font-mono);font-size:9px;color:var(--text-3);letter-spacing:.8px;text-transform:uppercase;margin:14px 0 10px;border-top:1px solid var(--border-dim);padding-top:12px">▸ Firmware</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-family:var(--font-mono);font-size:11px">
+        <div style="background:var(--bg-void);padding:8px 10px;border-radius:var(--r-md);border:1px solid var(--border-dim)"><div style="color:var(--text-3);font-size:9px">ESP32-S3</div><div style="color:var(--phosphor);margin-top:2px">UniLab-ESP32 v2.0.1</div></div>
+        <div style="background:var(--bg-void);padding:8px 10px;border-radius:var(--r-md);border:1px solid var(--border-dim)"><div style="color:var(--text-3);font-size:9px">RP2350B</div><div style="color:var(--cyan);margin-top:2px">UniLab-RP2350 v2.0.1</div></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:14px">
+        <button class="btn btn-primary btn-sm" onclick="document.getElementById('settingsModal').classList.remove('open');addLog('ok','Settings saved')">Save</button>
+        <button class="btn btn-ghost btn-sm">Reset Defaults</button>
+        <button class="btn btn-cyan btn-sm" style="margin-left:auto" onclick="switchView('firmware');document.getElementById('settingsModal').classList.remove('open')">↑ Firmware Manager</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT MODAL -->
+<div class="modal-overlay" id="aboutModal">
+  <div class="modal" style="width:500px">
+    <div class="modal-head">
+      <span class="modal-title">ℹ ABOUT UNILAB PRO</span>
+      <button class="modal-close" onclick="document.getElementById('aboutModal').classList.remove('open')">✕</button>
+    </div>
+    <div class="modal-body" style="font-family:var(--font-mono);font-size:11px;line-height:1.8;color:var(--text-2)">
+      <div style="font-family:var(--font-disp);font-size:20px;color:var(--phosphor);margin-bottom:4px;letter-spacing:2px">UNILAB PRO</div>
+      <div style="color:var(--text-3);margin-bottom:14px;font-size:9px">Universal Open-Source Instrument Platform v2.0 · ESP32-S3 + RP2350B</div>
+      <div>💾 <b style="color:var(--text-1)">Programmer</b> — SPI/I²C/MicroWire/JTAG/SWD/ISP/UART/1-Wire/NOR/NAND + AVR-HV/PIC-HV</div>
+      <div>📊 <b style="color:var(--text-1)">Logic Analyzer</b> — 16ch PIO, 500 MSPS, 8 decoders</div>
+      <div>📈 <b style="color:var(--text-1)">Oscilloscope</b> — 2ch ADC + PIO, 100 MSPS, DMA stream</div>
+      <div>〰️ <b style="color:var(--text-1)">Signal Generator</b> — DDS, 12-bit DAC, AM/FM/PM/FSK/Sweep</div>
+      <div>⬡ <b style="color:var(--text-1)">Protocol Analyzer</b> — Real-time decode, timing diagram</div>
+      <div style="margin-top:12px;padding:10px;background:var(--bg-void);border-radius:var(--r-md);border:1px solid var(--border-dim)">
+        <div style="color:var(--phosphor);margin-bottom:3px">⚡ ESP32-S3 — WiFi AP / BLE / WebUI / NVS / OTA</div>
+        <div style="color:var(--cyan);margin-bottom:3px">🔵 RP2350B — PIO×12 / DMA×12 / FPU / TrustZone</div>
+        <div style="color:var(--amber);margin-bottom:3px">⚡ Vcc DAC 1.2–5.5V · Vpp Boost 5–14V · INA219</div>
+        <div style="color:var(--text-2)">🌐 192.168.4.1 WiFi AP · USB CDC fallback · ZIF 40pin</div>
+      </div>
+      <div style="margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div style="padding:7px 9px;background:var(--bg-void);border:1px solid var(--border-dim);border-radius:var(--r-md)"><div style="color:var(--text-3);font-size:9px;margin-bottom:3px">CORE OS</div><div>Plugin Registry · Event Bus<br>HAL Abstraction · IPC Bridge</div></div>
+        <div style="padding:7px 9px;background:var(--bg-void);border:1px solid var(--border-dim);border-radius:var(--r-md)"><div style="color:var(--text-3);font-size:9px;margin-bottom:3px">CHIP DATABASE</div><div>4,847 entries · JEDEC auto<br>JSON import · NVS storage</div></div>
+      </div>
+      <div style="margin-top:10px;color:var(--cyan)">🌐 github.com/unilab-pro/firmware &nbsp;·&nbsp; GPL v3 / CERN OHL v2</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCRIPT ═══ -->
+<script>
+// ── STATE ─────────────────────────────────────────────────────────────────────
+const S = {
+  view: 'dashboard',
+  connected: false,
+  vcc: 0, vccEnabled: false,
+  vpp: 12, vppEnabled: false,
+  currentMa: 0,
+  chip: null,
+  logLines: [],
+  progRunning: false,
+  oscRunning: true,
+  laRunning: true,
+  genRunning: false,
+  genWave: 'sine', genFreq: 1000, genAmp: 3.3, genOffset: 0, genDuty: 50,
+  oscT: 0, laT: 0, genT: 0,
+  hexSelected: null,
+  paSelected: null,
+  capturingPA: false,
+  addrStart: '00000000', addrLen: '01000000',
+  progOp: null, progProgress: 0, progDone: false,
+  spiSpeed: 10, i2cSpeed: 400, jtagSpeed: 4,
+};
+let oscAnim, genAnim, laAnim, curAnim, addrAnim;
+
+// ── CHIP DB ──────────────────────────────────────────────────────────────────
+const CHIP_DB = [
+  {id:1,  name:'W25Q128JV',   mfr:'Winbond',    type:'SPI Flash',  size:'128Mb', proto:'SPI',      volt:'3.3V', pkg:'SOP8',   ops:['read','write','erase','verify','otp'],  jedec:'EF4018', vcc:3.3, time:'~45s'},
+  {id:2,  name:'W25Q64FV',    mfr:'Winbond',    type:'SPI Flash',  size:'64Mb',  proto:'SPI',      volt:'3.3V', pkg:'SOP8',   ops:['read','write','erase','verify'],         jedec:'EF4017', vcc:3.3, time:'~22s'},
+  {id:3,  name:'W25Q32FV',    mfr:'Winbond',    type:'SPI Flash',  size:'32Mb',  proto:'SPI',      volt:'3.3V', pkg:'SOP8',   ops:['read','write','erase','verify'],         jedec:'EF4016', vcc:3.3, time:'~12s'},
+  {id:4,  name:'MX25L12835F', mfr:'Macronix',   type:'SPI Flash',  size:'128Mb', proto:'SPI',      volt:'3.3V', pkg:'SOP16',  ops:['read','write','erase','verify'],         jedec:'C22018', vcc:3.3, time:'~40s'},
+  {id:5,  name:'GD25Q64C',    mfr:'GigaDevice', type:'SPI Flash',  size:'64Mb',  proto:'SPI',      volt:'3.3V', pkg:'SOP8',   ops:['read','write','erase','verify'],         jedec:'C84017', vcc:3.3, time:'~25s'},
+  {id:6,  name:'EN25QH128',   mfr:'EON',        type:'SPI Flash',  size:'128Mb', proto:'SPI',      volt:'3.3V', pkg:'SOP16',  ops:['read','write','erase','verify'],         jedec:'1C7018', vcc:3.3, time:'~42s'},
+  {id:7,  name:'AT24C256',    mfr:'Microchip',  type:'I²C EEPROM', size:'256Kb', proto:'I2C',      volt:'5.0V', pkg:'DIP8',   ops:['read','write','verify'],                 jedec:'--',     vcc:5.0, time:'~3s'},
+  {id:8,  name:'AT24C512',    mfr:'Microchip',  type:'I²C EEPROM', size:'512Kb', proto:'I2C',      volt:'5.0V', pkg:'DIP8',   ops:['read','write','verify'],                 jedec:'--',     vcc:5.0, time:'~5s'},
+  {id:9,  name:'93C46',       mfr:'Various',    type:'MicroWire',  size:'64B',   proto:'MicroWire', volt:'5.0V', pkg:'DIP8',   ops:['read','write'],                          jedec:'--',     vcc:5.0, time:'~0.5s'},
+  {id:10, name:'M95256',      mfr:'STMicro',    type:'SPI EEPROM', size:'256Kb', proto:'SPI',      volt:'3.3V', pkg:'SOP8',   ops:['read','write','verify'],                 jedec:'--',     vcc:3.3, time:'~2s'},
+  {id:11, name:'ATmega328P',  mfr:'Microchip',  type:'AVR MCU',    size:'32KB',  proto:'ISP',      volt:'5.0V', pkg:'DIP28',  ops:['read','write','erase','verify','fuse'],  jedec:'1E950F', vcc:5.0, time:'~6s'},
+  {id:12, name:'ATmega2560',  mfr:'Microchip',  type:'AVR MCU',    size:'256KB', proto:'ISP',      volt:'5.0V', pkg:'TQFP100',ops:['read','write','erase','verify','fuse'],  jedec:'1E9801', vcc:5.0, time:'~18s'},
+  {id:13, name:'ATtiny85',    mfr:'Microchip',  type:'AVR MCU',    size:'8KB',   proto:'ISP',      volt:'5.0V', pkg:'DIP8',   ops:['read','write','erase','verify','fuse','hvsp'],jedec:'1E930B',vcc:5.0,time:'~3s'},
+  {id:14, name:'ATtiny10',    mfr:'Microchip',  type:'AVR MCU',    size:'1KB',   proto:'TPI',      volt:'5.0V', pkg:'SOT23-6',ops:['read','write','erase'],                  jedec:'1E9003', vcc:5.0, time:'~1s'},
+  {id:15, name:'STM32F103C8', mfr:'STMicro',    type:'MCU Flash',  size:'64KB',  proto:'SWD',      volt:'3.3V', pkg:'LQFP48', ops:['read','write','erase','verify','debug'], jedec:'IDC8',   vcc:3.3, time:'~8s'},
+  {id:16, name:'STM32F411CE', mfr:'STMicro',    type:'MCU Flash',  size:'512KB', proto:'SWD',      volt:'3.3V', pkg:'LQFP64', ops:['read','write','erase','verify','debug'], jedec:'ID11',   vcc:3.3, time:'~14s'},
+  {id:17, name:'nRF52840',    mfr:'Nordic',     type:'MCU Flash',  size:'1MB',   proto:'SWD',      volt:'3.3V', pkg:'QFN73',  ops:['read','write','erase','verify','debug'], jedec:'--',     vcc:3.3, time:'~12s'},
+  {id:18, name:'ESP32-S3',    mfr:'Espressif',  type:'MCU Flash',  size:'8MB',   proto:'JTAG',     volt:'3.3V', pkg:'QFN56',  ops:['read','write','erase','verify'],         jedec:'--',     vcc:3.3, time:'~30s'},
+  {id:19, name:'RP2040',      mfr:'Raspberry',  type:'MCU Flash',  size:'2MB',   proto:'SWD',      volt:'3.3V', pkg:'QFN56',  ops:['read','write','erase','verify'],         jedec:'--',     vcc:3.3, time:'~10s'},
+  {id:20, name:'DS18B20',     mfr:'Maxim',      type:'1-Wire ROM', size:'256B',  proto:'1-Wire',   volt:'3.3V', pkg:'TO-92',  ops:['read','write'],                          jedec:'--',     vcc:3.3, time:'~0.5s'},
+  {id:21, name:'SST39SF040',  mfr:'Microchip',  type:'Parallel NOR',size:'4Mb', proto:'PARALLEL', volt:'5.0V', pkg:'DIP32',  ops:['read','write','erase','verify'],         jedec:'BF0002', vcc:5.0, time:'~35s'},
+  {id:22, name:'AM29F010',    mfr:'AMD/Spansion',type:'Parallel NOR',size:'1Mb',proto:'PARALLEL', volt:'5.0V', pkg:'DIP32',  ops:['read','write','erase','verify'],         jedec:'012001', vcc:5.0, time:'~20s'},
+  {id:23, name:'PIC16F877A',  mfr:'Microchip',  type:'PIC MCU',    size:'128KB', proto:'ICSP',     volt:'5.0V', pkg:'DIP40',  ops:['read','write','erase','verify'],         jedec:'--',     vcc:5.0, time:'~8s'},
+  {id:24, name:'24LC512',     mfr:'Microchip',  type:'I²C EEPROM', size:'512Kb', proto:'I2C',      volt:'5.0V', pkg:'DIP8',   ops:['read','write','verify'],                 jedec:'--',     vcc:5.0, time:'~5s'},
+  {id:25, name:'STM8S103F3',  mfr:'STMicro',    type:'MCU Flash',  size:'8KB',   proto:'SWIM',     volt:'3.3V', pkg:'TSSOP20',ops:['read','write','erase','verify'],         jedec:'--',     vcc:3.3, time:'~4s'},
+];
+
+const PROTOCOLS = {
+  SPI:       {color:'#00e5a0',icon:'◈',pins:['MOSI','MISO','CLK','CS']},
+  I2C:       {color:'#00d4ff',icon:'◉',pins:['SDA','SCL']},
+  ISP:       {color:'#ffb347',icon:'◆',pins:['MOSI','MISO','SCK','RST']},
+  JTAG:      {color:'#f7e33a',icon:'◇',pins:['TDI','TDO','TCK','TMS','TRST']},
+  SWD:       {color:'#9b6dff',icon:'◈',pins:['SWDIO','SWCLK']},
+  UART:      {color:'#ff6644',icon:'◈',pins:['TX','RX']},
+  '1-Wire':  {color:'#ff3b5c',icon:'○',pins:['DQ']},
+  PARALLEL:  {color:'#88ff00',icon:'▣',pins:['D0-D7','ALE','WE','RE','CE']},
+  MicroWire: {color:'#00ffdd',icon:'◐',pins:['DI','DO','SK','CS']},
+  ICSP:      {color:'#ffa0a0',icon:'◆',pins:['PGD','PGC','MCLR']},
+  TPI:       {color:'#a0d4ff',icon:'◈',pins:['DATA','CLK']},
+  SWIM:      {color:'#d4a0ff',icon:'◌',pins:['SWIM']},
+};
+
+const LOG_COLORS = {INFO:'var(--cyan)',WARN:'var(--amber)',ERR:'var(--red)',OK:'var(--phosphor)',TX:'var(--purple)',RX:'var(--text-2)'};
+
+const PA_TRANSACTIONS = [
+  {id:1,t:'00:00.001',dir:'TX',proto:'SPI',cmd:'CMD_JEDEC_ID',   tx:'9F',              rx:'EF 40 18',     status:'OK',  us:2},
+  {id:2,t:'00:00.003',dir:'TX',proto:'SPI',cmd:'CMD_READ_STATUS',tx:'05',              rx:'00',           status:'OK',  us:1},
+  {id:3,t:'00:00.005',dir:'TX',proto:'SPI',cmd:'CMD_WRITE_EN',   tx:'06',              rx:'—',            status:'OK',  us:1},
+  {id:4,t:'00:00.008',dir:'TX',proto:'SPI',cmd:'CMD_SECTOR_ERASE',tx:'20 00 00 00',   rx:'—',            status:'OK',  us:45},
+  {id:5,t:'00:00.053',dir:'RX',proto:'SPI',cmd:'STATUS_POLL',    tx:'05',              rx:'01',           status:'BUSY',us:1},
+  {id:6,t:'00:00.100',dir:'RX',proto:'SPI',cmd:'STATUS_POLL',    tx:'05',              rx:'00',           status:'OK',  us:1},
+  {id:7,t:'00:00.101',dir:'TX',proto:'SPI',cmd:'CMD_PAGE_PROG',  tx:'02 00 00 00 +256B',rx:'—',          status:'OK',  us:3},
+  {id:8,t:'00:00.104',dir:'TX',proto:'SPI',cmd:'CMD_READ_DATA',  tx:'03 00 00 00',     rx:'41 42 43 55…', status:'OK',  us:8},
+  {id:9,t:'00:00.112',dir:'TX',proto:'SPI',cmd:'CMD_VERIFY_CRC', tx:'5A',              rx:'A3 F4 C2 1B',  status:'OK',  us:12},
+];
+
+function fmtProto(proto) {
+  const p = PROTOCOLS[proto]; if(!p) return `<span class="badge" style="border-color:var(--border-mid);color:var(--text-2)">${proto}</span>`;
+  return `<span class="badge" style="background:${p.color}18;border-color:${p.color}44;color:${p.color}">${proto}</span>`;
+}
+function fmtBadge(txt,color='var(--phosphor)'){
+  return `<span class="badge" style="background:${color}18;border-color:${color}44;color:${color}">${txt}</span>`;
+}
+
+// ── CLOCK ────────────────────────────────────────────────────────────────────
+setInterval(()=>{
+  const el=document.getElementById('clock');
+  if(el) el.textContent=new Date().toLocaleTimeString();
+},1000);
+
+// ── ADDR COUNTER ─────────────────────────────────────────────────────────────
+let addrCnt=0;
+addrAnim=setInterval(()=>{
+  addrCnt=(addrCnt+Math.floor(Math.random()*0x1000))&0xFFFFFF;
+  const el=document.getElementById('sbAddr');
+  if(el) el.textContent='0x'+addrCnt.toString(16).toUpperCase().padStart(6,'0');
+},350);
+
+// ── POWER CONTROL ─────────────────────────────────────────────────────────────
+function updateVcc(raw){
+  S.vcc=raw/10;
+  const v=S.vcc.toFixed(2);
+  const els=['vccVal','topVcc'];
+  els.forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=v});
+  updateCurSim();
+}
+function toggleVpp(){
+  S.vppEnabled=!S.vppEnabled;
+  const t=document.getElementById('vppToggle');
+  const sl=document.getElementById('vppSlider');
+  const v=document.getElementById('vppVal');
+  if(t)t.classList.toggle('on',S.vppEnabled);
+  if(sl)sl.disabled=!S.vppEnabled;
+  if(v)v.style.opacity=S.vppEnabled?'1':'0.4';
+  addLog(S.vppEnabled?'warn':'info',S.vppEnabled?`Vpp boost ON: ${S.vpp.toFixed(1)}V (HV mode)`:'Vpp boost OFF');
+}
+function updateVpp(raw){
+  S.vpp=raw/10;
+  const e=document.getElementById('vppVal');
+  if(e)e.textContent=S.vpp.toFixed(1)+' V';
+}
+function updateCurSim(){
+  const base=S.vcc>0.1?8+Math.random()*15:0;
+  S.currentMa=S.progRunning?50+Math.random()*60:base;
+  const cur=Math.round(S.currentMa);
+  const tEl=document.getElementById('topCur');if(tEl)tEl.textContent=cur;
+  const cEl=document.getElementById('curVal');if(cEl)cEl.textContent=cur;
+  const bar=document.getElementById('curBar');
+  if(bar){
+    const pct=Math.min(cur/200*100,100);
+    bar.style.width=pct+'%';
+    bar.style.background=cur>150?'var(--red)':cur>80?'var(--amber)':'var(--phosphor)';
+  }
+  const ind=document.getElementById('pwrInd');
+  if(ind){
+    if(cur>150){ind.className='pwr-indicator ind-err';ind.innerHTML='<div class="status-dot"></div>OVERLOAD';if(cur>180)emergencyOff();}
+    else if(cur>80){ind.className='pwr-indicator ind-warn';ind.innerHTML='<div class="status-dot"></div>WARN';}
+    else{ind.className='pwr-indicator ind-safe';ind.innerHTML='<div class="status-dot"></div>SAFE';}
+  }
+}
+function emergencyOff(){
+  S.vcc=0;S.vppEnabled=false;
+  const sl=document.getElementById('vccSlider');if(sl)sl.value=0;
+  updateVcc(0);
+  const vt=document.getElementById('vppToggle');if(vt)vt.classList.remove('on');
+  const vs=document.getElementById('vppSlider');if(vs)vs.disabled=true;
+  const vv=document.getElementById('vppVal');if(vv)vv.style.opacity='0.4';
+  addLog('warn','EMERGENCY STOP — Vcc=0V, Vpp OFF, INA219 latch reset');
+}
+setInterval(updateCurSim,700);
+
+// ── LOG ───────────────────────────────────────────────────────────────────────
+function addLog(type,msg){
+  const now=new Date();
+  const ts=now.toTimeString().substr(0,8)+'.'+String(now.getMilliseconds()).padStart(3,'0');
+  S.logLines.push({ts,type,msg});
+  if(S.logLines.length>300)S.logLines.shift();
+  const el=document.getElementById('progLog');
+  if(el){
+    const d=document.createElement('div');
+    d.className='log-line';
+    d.innerHTML=`<span class="log-ts">${ts}</span><span style="color:${LOG_COLORS[type.toUpperCase()]||'var(--text-2)'}">[${type.toUpperCase()}] ${msg}</span>`;
+    el.appendChild(d);
+    el.scrollTop=el.scrollHeight;
+  }
+}
+
+// ── AUTO DETECT ───────────────────────────────────────────────────────────────
+function runAutoDetect(){
+  if(!S.connected){addLog('warn','Connect device first');return;}
+  addLog('info','Auto-detect: setting safe Vcc=3.3V…');
+  const sl=document.getElementById('vccSlider');
+  if(sl){sl.value=33;updateVcc(33);}
+  setTimeout(()=>{addLog('TX','Sending JEDEC ID command 0x9F…');},400);
+  setTimeout(()=>{
+    const chip=CHIP_DB[Math.floor(Math.random()*6)];
+    addLog('ok',`JEDEC ID: ${chip.jedec!=='--'?chip.jedec:'N/A'} → ${chip.mfr} ${chip.name} (${chip.size}, ${chip.proto})`);
+    addLog('ok',`Vcc stable: ${S.vcc.toFixed(2)}V | Current: ${Math.round(S.currentMa)}mA`);
+    addLog('ok','Programming algorithm loaded from NVS DB');
+    S.chip=chip;
+    document.getElementById('sbChip').textContent=chip.name;
+    document.getElementById('sbIface').textContent=chip.proto+' '+chip.volt;
+  },1100);
+}
+
+// ── CONNECT ───────────────────────────────────────────────────────────────────
+function startConnect(){
+  const btn=document.getElementById('startConnBtn');
+  if(btn){btn.disabled=true;btn.textContent='Connecting…';}
+  const steps=document.querySelectorAll('#connSteps .conn-step');
+  const msgs=['Probing WiFi AP at 192.168.4.1…','ESP32-S3 handshake…','RP2350B IPC bridge sync…','Loading chip database…'];
+  let i=0;
+  const icons=['⟳','⟳','⟳','⟳'];
+  function doStep(){
+    if(i>=steps.length){finishConnect();return;}
+    const prev=steps[i-1];
+    if(prev){prev.children[0].textContent='✓';prev.children[0].style.color='var(--phosphor)';prev.children[1].style.color='var(--text-1)';}
+    steps[i].children[0].textContent='⟳';steps[i].children[0].style.color='var(--amber)';steps[i].children[1].style.color='var(--amber)';
+    i++;
+    setTimeout(doStep,600+Math.random()*400);
+  }
+  doStep();
+}
+function finishConnect(){
+  S.connected=true;
+  document.getElementById('connectModal').classList.remove('open');
+  const pill=document.getElementById('connPill');
+  pill.className='status-pill pill-conn';
+  pill.innerHTML='<div class="status-dot"></div><span>WiFi AP · ESP32-S3 · 192.168.4.1</span>';
+  const bw=document.getElementById('connBtnWrap');
+  bw.innerHTML='<button class="disconnect-btn" onclick="disconnectDevice()">⏏ Disconnect</button>';
+  addLog('ok','UniLab Pro v2.0 connected');
+  addLog('ok','ESP32-S3 (240MHz, 8MB PSRAM) — OK');
+  addLog('ok','RP2350B (150MHz, PIO×12, DMA×12) — OK');
+  addLog('ok','IPC SPI bridge 40MHz DMA — synced');
+  addLog('ok','WiFi AP: UniLab-Pro-01 @ 192.168.4.1');
+  addLog('ok','INA219 current monitor — online');
+  addLog('ok','Chip DB: 4,847 entries loaded from NVS');
+  document.getElementById('sbStatus').textContent='READY';
+}
+function disconnectDevice(){
+  S.connected=false;
+  emergencyOff();
+  const pill=document.getElementById('connPill');
+  pill.className='status-pill pill-off';
+  pill.innerHTML='<div class="status-dot"></div><span>NOT CONNECTED</span>';
+  const bw=document.getElementById('connBtnWrap');
+  bw.innerHTML='<button class="connect-btn" onclick="document.getElementById(\'connectModal\').classList.add(\'open\')">⚡ Connect Device</button>';
+  document.getElementById('sbStatus').textContent='IDLE';
+  addLog('info','Device disconnected');
+}
+
+// ── VIEW SWITCHING ─────────────────────────────────────────────────────────────
+const PROG_VIEWS=['operations','hexeditor','dashboard','chips'];
+function switchView(v){
+  S.view=v;
+  cancelAnimationFrame(oscAnim);cancelAnimationFrame(genAnim);cancelAnimationFrame(laAnim);
+  document.querySelectorAll('.nav-item').forEach(el=>{
+    el.classList.toggle('active',el.id==='nav-'+v);
+  });
+  const strip=document.getElementById('pwr-strip');
+  strip.style.display=['operations','hexeditor','chips'].includes(v)?'flex':'none';
+  const area=document.getElementById('view-area');
+  area.innerHTML='';
+  const fn={
+    dashboard:renderDashboard,chips:renderChips,operations:renderOperations,
+    hexeditor:renderHexEditor,la:renderLA,osc:renderOsc,gen:renderGen,
+    analyzer:renderAnalyzer,firmware:renderFirmware,settings:renderSettings
+  }[v];
+  if(fn)fn(area);
+}
+
+// ── DASHBOARD ──────────────────────────────────────────────────────────────────
+let dashTab = 0;
+function setDashTab(i){
+  dashTab=i;
+  document.querySelectorAll('.dash-tab').forEach((t,idx)=>{
+    const on=idx===i;
+    t.style.color=on?'var(--phosphor)':'var(--text-3)';
+    t.style.borderBottomColor=on?'var(--phosphor)':'transparent';
+    t.style.background=on?'rgba(0,255,163,0.06)':'transparent';
+  });
+  document.querySelectorAll('.dash-pane').forEach((p,idx)=>{
+    p.style.display=idx===i?'block':'none';
+  });
+}
+function renderDashboard(c){
+  const protos=Object.entries(PROTOCOLS);
+  c.innerHTML=`
+  <div style="height:100%;display:flex;flex-direction:column;overflow:hidden">
+
+    <!-- Tab bar -->
+    <div style="display:flex;border-bottom:1px solid var(--border-dim);background:var(--bg-base);flex-shrink:0">
+      ${[['◈ Platform Info','platform info & stats'],['⚡ Detection & Protocols','auto-detect + protocols'],['⊞ vs Competitors','hardware comparison']].map(([lbl,tip],i)=>`
+        <div class="dash-tab" onclick="setDashTab(${i})" title="${tip}" style="display:flex;align-items:center;gap:6px;padding:0 18px;height:36px;cursor:pointer;font-family:var(--font-mono);font-size:10px;font-weight:500;letter-spacing:.04em;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap;user-select:none">
+          ${lbl}
+        </div>`).join('')}
+    </div>
+
+    <!-- Pane 0 · Platform Info -->
+    <div class="dash-pane view-wrap" style="display:block;overflow-y:auto;flex:1">
+      <div class="hero-banner">
+        <div class="hero-bg-circle"></div>
+        <div class="hero-title">UniLab Pro — Universal Instrument Platform</div>
+        <div class="hero-sub">ESP32-S3 + RP2350B · WiFi AP, no drivers · JEDEC auto-detect · 4,847 chip entries.<br>PIO-based protocols — deterministic timing, zero USB latency jitter.</div>
+        <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:4px">
+          ${protos.map(([n,p])=>`<span class="proto-tag" style="border-color:${p.color}44;color:${p.color};background:${p.color}10">${p.icon} ${n}</span>`).join('')}
+        </div>
+        ${S.connected?'':`<button class="btn btn-primary" style="margin-top:18px" onclick="document.getElementById('connectModal').classList.add('open')">⚡ Connect Device</button>`}
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-val" style="color:var(--phosphor)">4,847</div><div class="stat-lbl">Supported Chips</div><div class="stat-sub">+127 this month</div></div>
+        <div class="stat-card"><div class="stat-val" style="color:var(--cyan)">12</div><div class="stat-lbl">Protocols</div><div class="stat-sub">SPI/I²C/JTAG/SWD…</div></div>
+        <div class="stat-card"><div class="stat-val" style="color:var(--amber)">PIO×12</div><div class="stat-lbl">RP2350B Engines</div><div class="stat-sub">500 MSPS det. timing</div></div>
+        <div class="stat-card"><div class="stat-val" style="color:var(--purple)">2ms</div><div class="stat-lbl">WiFi Latency</div><div class="stat-sub">192.168.4.1 WS</div></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div class="panel">
+          <div class="panel-head"><div class="panel-dot" style="background:var(--phosphor)"></div>ESP32-S3</div>
+          <div class="panel-body">
+            ${[['Core','Xtensa LX7 × 2, 240 MHz'],['WiFi','802.11b/g/n 2.4 GHz'],['BLE','5.0 LE'],['Flash','8 MB'],['PSRAM','8 MB QSPI'],['USB','OTG FS, WebUSB'],['Role','WebUI · WiFi AP · NVS · OTA']].map(([k,v])=>`
+              <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:11px;border-bottom:1px solid var(--border-dim);padding-bottom:3px;margin-bottom:3px">
+                <span style="color:var(--text-3)">${k}</span><span style="color:var(--phosphor)">${v}</span>
+              </div>`).join('')}
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div class="panel-dot" style="background:var(--cyan)"></div>RP2350B</div>
+          <div class="panel-body">
+            ${[['Core','Cortex-M33 × 2, 150 MHz'],['FPU','Yes (M33 dual-precision)'],['TrustZone','Yes'],['PIO','12 state machines'],['DMA','12 channels'],['USB','USB 1.1 PHY (CDC)'],['Role','Protocols · DSP · Sampling']].map(([k,v])=>`
+              <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:11px;border-bottom:1px solid var(--border-dim);padding-bottom:3px;margin-bottom:3px">
+                <span style="color:var(--text-3)">${k}</span><span style="color:var(--cyan)">${v}</span>
+              </div>`).join('')}
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div class="panel-dot" style="background:var(--amber)"></div>POWER & PROTECTION</div>
+          <div class="panel-body">
+            ${[['Vcc DAC','MCP4728 + adj.LDO 1.2–5.5V'],['Vpp Boost','MT3608 boost 5–14V'],['Current sense','INA219 ±200mA'],['Shutoff','50μs overcurrent trip'],['ZIF socket','40-pin, SOIC/DIP adapters'],['Connectors','QWIIC · mikroBUS · Feather']].map(([k,v])=>`
+              <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:11px;border-bottom:1px solid var(--border-dim);padding-bottom:3px;margin-bottom:3px">
+                <span style="color:var(--text-3)">${k}</span><span style="color:var(--amber)">${v}</span>
+              </div>`).join('')}
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div class="panel-dot" style="background:var(--purple)"></div>CORE OS ARCHITECTURE</div>
+          <div class="panel-body">
+            ${[['Plugin','MOD_REGISTER() · linker section'],['Event Bus','pub/sub · ISR-safe · cross-CPU'],['HAL','GPIO/SPI/ADC/PIO agnostic'],['IPC','SPI 40MHz DMA bridge'],['CLI','USB CDC + WiFi telnet'],['OTA','WiFi + IPC dual-target']].map(([k,v])=>`
+              <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:11px;border-bottom:1px solid var(--border-dim);padding-bottom:3px;margin-bottom:3px">
+                <span style="color:var(--text-3)">${k}</span><span style="color:var(--purple)">${v}</span>
+              </div>`).join('')}
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><div class="panel-dot" style="background:var(--phosphor)"></div>MODULES & INSTRUMENTS</div>
+        <div class="panel-body" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+          ${[
+            ['💾 Programmer',  'SPI/I²C/MicroWire/JTAG/SWD/ISP/UART/1-Wire/Parallel NOR+NAND · AVR-HV · PIC-HV','var(--phosphor)'],
+            ['📊 Logic Analyzer','16ch PIO · 500 MSPS · I²C/SPI/UART/JTAG decode · timing diagram · export','var(--cyan)'],
+            ['📈 Oscilloscope','2ch ADC + PIO · 100 MSPS · DMA stream · FFT · measurements','var(--amber)'],
+            ['〰️ Sig. Generator','DDS · 12-bit DAC · 8 waveforms · AM/FM/PM/FSK/PWM/Sweep · 25 MHz','var(--purple)'],
+            ['⬡ Protocol Analyzer','Real-time SPI/I²C/UART decode · timing diagram · transaction log · export','var(--phosphor)'],
+            ['📡 IPC Bridge','ESP32-S3 ↔ RP2350B · SPI 40MHz · DMA · Event Bus · latency <100μs','var(--cyan)'],
+          ].map(([t,d,col])=>`
+            <div style="background:var(--bg-void);border:1px solid ${col}18;border-radius:var(--r-md);padding:12px">
+              <div style="font-family:var(--font-disp);font-size:12px;font-weight:700;color:${col};margin-bottom:5px">${t}</div>
+              <div style="font-family:var(--font-mono);font-size:10px;color:var(--text-3);line-height:1.6">${d}</div>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>
+
+    <!-- Pane 1 · Detection & Protocols -->
+    <div class="dash-pane view-wrap" style="display:none;overflow-y:auto;flex:1">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div class="panel">
+          <div class="panel-head"><div class="panel-dot" style="background:var(--phosphor)"></div>AUTO DETECTION</div>
+          <div class="panel-body">
+            <div id="detResult" style="font-family:var(--font-mono);font-size:11px;color:var(--text-3);padding:10px;background:var(--bg-void);border:1px solid var(--border-dim);border-radius:var(--r-md);margin-bottom:10px;min-height:44px">
+              ${S.chip?`<span style="color:var(--phosphor)">✓ ${S.chip.mfr} ${S.chip.name} · ${S.chip.size} · ${S.chip.proto} · ${S.chip.volt}</span>`:'No chip detected. Connect device and run scan.'}
+            </div>
+            <button class="btn btn-primary btn-full" onclick="runAutoDetect()">⚡ Auto-Detect Chip</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div class="panel-dot" style="background:var(--cyan)"></div>SELECTED CHIP</div>
+          <div class="panel-body">
+            ${S.chip?`
+              <div style="font-family:var(--font-mono);font-size:14px;font-weight:700;color:var(--phosphor)">${S.chip.name}</div>
+              <div style="font-size:11px;color:var(--text-2);margin-top:2px">${S.chip.mfr} · ${S.chip.size} · ${S.chip.volt}</div>
+              <div style="margin-top:8px;display:flex;gap:5px;flex-wrap:wrap">${fmtProto(S.chip.proto)}${S.chip.ops.map(o=>fmtBadge(o)).join('')}</div>
+              <button class="btn btn-cyan btn-sm btn-full mt8" onclick="switchView('operations')">▶ Start Operations</button>
+            `:`<div style="font-family:var(--font-mono);font-size:11px;color:var(--text-3)">No chip selected. Use auto-detect or browse the database.</div>
+            <button class="btn btn-ghost btn-sm btn-full mt8" onclick="switchView('chips')">⊞ Browse Chip Database</button>`}
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><div class="panel-dot" style="background:var(--cyan)"></div>SUPPORTED PROTOCOLS</div>
+        <div class="panel-body" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+          ${protos.map(([n,p])=>`
+            <div class="proto-grid-card" style="border-color:${p.color}18" onmouseenter="this.style.borderColor='${p.color}44'" onmouseleave="this.style.borderColor='${p.color}18'">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px">
+                <span style="font-size:17px;color:${p.color}">${p.icon}</span>
+                <span style="font-family:var(--font-disp);font-size:11px;font-weight:700;color:${p.color}">${n}</span>
+              </div>
+              <div style="display:flex;gap:3px;flex-wrap:wrap">${p.pins.map(pin=>`<span style="font-family:var(--font-mono);font-size:9px;padding:1px 5px;border-radius:3px;border:1px solid ${p.color}33;color:${p.color}">${pin}</span>`).join('')}</div>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>
+
+    <!-- Pane 2 · vs Competitors -->
+    <div class="dash-pane view-wrap" style="display:none;overflow-y:auto;flex:1">
+      <div class="panel">
+        <div class="panel-head"><div class="panel-dot" style="background:var(--amber)"></div>HARDWARE ADVANTAGES VS COMPETITORS</div>
+        <div class="panel-body" style="overflow-x:auto">
+          <table style="width:100%;border-collapse:collapse;font-family:var(--font-mono);font-size:11px;min-width:620px">
+            <thead><tr style="background:var(--bg-void)">
+              ${['Feature','CH341A ~$2','TL866II+ ~$25','Bus Pirate ~$30','J-Link ~$300+','UniLab Pro ~$15'].map((h,i)=>`<th style="padding:9px 10px;text-align:left;color:${i===5?'var(--phosphor)':'var(--text-3)'};border-bottom:1px solid var(--border-dim);font-size:${i===5?10:9}px;font-weight:${i===5?700:600};letter-spacing:.06em;text-transform:uppercase">${h}</th>`).join('')}
+            </tr></thead>
+            <tbody>
+              ${[
+                ['Vcc auto 1.2–5.5 V','✗ fixed 3.3/5V','✗ fixed','~ 3.3/5V','✗','✓ MCP4728 DAC'],
+                ['Vpp HV 5–14 V','✗','✓','✗','✗','✓ MT3608 boost'],
+                ['JTAG / SWD','✗','✗','~ slow','✓','✓ PIO 20MHz'],
+                ['AVR ISP + HV (12V)','✗','✓','~ ISP only','✗','✓ PIO + boost'],
+                ['PIC ICSP + HV (13V)','✗','✓','✗','✗','✓ PIO + boost'],
+                ['Parallel NOR / NAND','✗','~ limited','✗','✗','✓ 74HC595 + PIO'],
+                ['JEDEC auto-detect','✗','~','✗','~ IDCode only','✓ full'],
+                ['No PC drivers needed','~ Win only','✗ Win only','✓ CDC','~ Win/Lin','✓ WiFi AP'],
+                ['Overcurrent protection','✗','~','✗','✗','✓ INA219 50μs'],
+                ['Open source','✗','✗','✓','✗','✓ GPL v3 / OHL v2'],
+                ['Standalone (no PC)','✗','✗','✗','✗','✓ SD card'],
+                ['JSON chip plugin','✗','✗','✗','✗','✓ hot-add, no flash'],
+                ['BOM cost','~$2','~$25','~$30','~$300','~$15'],
+              ].map((row,ri)=>`<tr style="border-bottom:1px solid var(--border-dim);background:${ri%2===0?'transparent':'rgba(255,255,255,0.01)'}">
+                <td style="padding:7px 10px;color:var(--text-1);font-weight:600">${row[0]}</td>
+                ${row.slice(1,5).map(v=>{
+                  const c=v.startsWith('✓')?'var(--phosphor)':v.startsWith('~')?'var(--amber)':'var(--text-3)';
+                  return `<td style="padding:7px 10px;color:${c}">${v}</td>`;
+                }).join('')}
+                <td style="padding:7px 10px;color:var(--phosphor);font-weight:700">${row[5]}</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+        ${[
+          ['✓','Zero driver install','Open browser → 192.168.4.1 → done. Works on Windows, macOS, Linux, Android. No zadig, no libusb, no CH341 driver conflicts.','var(--phosphor)'],
+          ['✓','Protects your chips','CH341A kills 3.3V chips with 5V. UniLab Pro sets exact Vcc via DAC and cuts power in 50μs if current exceeds limit.','var(--phosphor)'],
+          ['✓','Extensible forever','New chip? Add JSON to SD card. New protocol? Write a PIO program + register one module. Zero recompilation needed.','var(--phosphor)'],
+        ].map(([icon,title,desc,col])=>`
+          <div style="background:var(--bg-void);border:1px solid ${col}20;border-radius:var(--r-lg);padding:16px">
+            <div style="font-size:20px;color:${col};margin-bottom:8px">${icon}</div>
+            <div style="font-family:var(--font-disp);font-size:13px;font-weight:700;color:${col};margin-bottom:6px">${title}</div>
+            <div style="font-family:var(--font-mono);font-size:10px;color:var(--text-3);line-height:1.7">${desc}</div>
+          </div>`).join('')}
+      </div>
+    </div>
+
+  </div>`;
+
+  // Activate tab
+  setDashTab(dashTab);
+}
+
+// ── CHIP DATABASE ─────────────────────────────────────────────────────────────
+function renderChips(c){
+  c.innerHTML=`
+  <div style="padding:16px;height:100%;display:flex;flex-direction:column;gap:12px;overflow:hidden">
+    <div style="display:flex;align-items:center;gap:10px;flex-shrink:0">
+      <div class="section-title" style="margin-bottom:0"><div class="section-accent"></div><div class="section-lbl">Chip Database</div></div>
+      <span style="font-family:var(--font-mono);font-size:10px;color:var(--text-3)">${CHIP_DB.length} entries</span>
+      <div style="flex:1"></div>
+      <input id="chipSearch" placeholder="Search name, manufacturer, type…" style="width:240px;padding:6px 10px;font-size:11px;border-radius:var(--r-md)" oninput="filterChips()">
+      <select id="chipProtoFilter" style="padding:6px 8px;font-size:10px;border-radius:var(--r-md);width:110px" onchange="filterChips()">
+        <option value="ALL">All protocols</option>
+        ${Object.keys(PROTOCOLS).map(p=>`<option value="${p}">${p}</option>`).join('')}
+      </select>
+      <select id="chipTypeFilter" style="padding:6px 8px;font-size:10px;border-radius:var(--r-md);width:130px" onchange="filterChips()">
+        <option value="ALL">All types</option>
+        ${[...new Set(CHIP_DB.map(c=>c.type))].map(t=>`<option value="${t}">${t}</option>`).join('')}
+      </select>
+      <span id="chipCount" style="font-family:var(--font-mono);font-size:10px;color:var(--text-3);white-space:nowrap">${CHIP_DB.length} shown</span>
+    </div>
+    <div style="flex:1;overflow-y:auto;border:1px solid var(--border-dim);border-radius:var(--r-lg)">
+      <table class="chip-table" id="chipTable">
+        <thead><tr>
+          ${['Name','Manufacturer','Type','Size','Protocol','Voltage','Package','Operations','Est. Time','JEDEC',''].map(h=>`<th>${h}</th>`).join('')}
+        </tr></thead>
+        <tbody id="chipTbody"></tbody>
+      </table>
+    </div>
+  </div>`;
+  filterChips();
+}
+function filterChips(){
+  const q=(document.getElementById('chipSearch')?.value||'').toLowerCase();
+  const pf=document.getElementById('chipProtoFilter')?.value||'ALL';
+  const tf=document.getElementById('chipTypeFilter')?.value||'ALL';
+  const filtered=CHIP_DB.filter(ch=>{
+    const ms=!q||ch.name.toLowerCase().includes(q)||ch.mfr.toLowerCase().includes(q)||ch.type.toLowerCase().includes(q);
+    const mp=pf==='ALL'||ch.proto===pf;
+    const mt=tf==='ALL'||ch.type===tf;
+    return ms&&mp&&mt;
+  });
+  const cnt=document.getElementById('chipCount');
+  if(cnt)cnt.textContent=`${filtered.length} shown`;
+  const tbody=document.getElementById('chipTbody');
+  if(!tbody)return;
+  tbody.innerHTML=filtered.map((ch,i)=>{
+    const isSel=S.chip?.id===ch.id;
+    return `<tr class="${isSel?'selected':''}" onclick="selectChip(${ch.id})">
+      <td style="color:var(--phosphor);font-weight:600">${ch.name}</td>
+      <td style="color:var(--text-2)">${ch.mfr}</td>
+      <td style="color:var(--text-2)">${ch.type}</td>
+      <td style="color:var(--text-1)">${ch.size}</td>
+      <td>${fmtProto(ch.proto)}</td>
+      <td style="color:var(--amber)">${ch.volt}</td>
+      <td style="color:var(--text-2)">${ch.pkg}</td>
+      <td><div style="display:flex;gap:3px;flex-wrap:wrap">${ch.ops.slice(0,3).map(o=>fmtBadge(o)).join('')}${ch.ops.length>3?`<span style="font-family:var(--font-mono);font-size:9px;color:var(--text-3)">+${ch.ops.length-3}</span>`:''}</div></td>
+      <td style="color:var(--text-3)">${ch.time}</td>
+      <td style="color:var(--text-3);font-family:var(--font-mono)">${ch.jedec}</td>
+      <td><button class="btn btn-sm ${isSel?'btn-primary':'btn-ghost'}" onclick="event.stopPropagation();selectAndOperate(${ch.id})">${isSel?'✓ Selected':'Select'}</button></td>
+    </tr>`;
+  }).join('');
+}
+function selectChip(id){
+  S.chip=CHIP_DB.find(c=>c.id===id)||null;
+  if(S.chip){
+    document.getElementById('sbChip').textContent=S.chip.name;
+    document.getElementById('sbIface').textContent=S.chip.proto+' '+S.chip.volt;
+    addLog('info',`Chip selected: ${S.chip.name} (${S.chip.size}, ${S.chip.proto}, ${S.chip.volt})`);
+  }
+  filterChips();
+}
+function selectAndOperate(id){selectChip(id);switchView('operations');}
+
+// ── OPERATIONS ───────────────────────────────────────────────────────────────
+function renderOperations(c){
+  const chip=S.chip;
+  const OPS=[
+    {id:'read',  label:'Read',   icon:'↓',color:'var(--cyan)',  desc:'Read chip → buffer'},
+    {id:'write', label:'Write',  icon:'↑',color:'var(--phosphor)',desc:'Write buffer → chip'},
+    {id:'erase', label:'Erase',  icon:'⊠',color:'var(--red)',   desc:'Full chip erase (bulk)'},
+    {id:'verify',label:'Verify', icon:'✓',color:'var(--amber)', desc:'Compare chip vs buffer'},
+    {id:'fuse',  label:'Fuses',  icon:'⚙',color:'var(--purple)',desc:'Read/write fuse bits'},
+  ];
+  const zifMap=chip?getZifMap(chip.proto):'';
+  c.innerHTML=`
+  <div style="padding:14px;height:100%;display:flex;gap:14px;overflow:hidden">
+    <div style="width:260px;display:flex;flex-direction:column;gap:10px;flex-shrink:0;overflow-y:auto">
+      <div class="panel">
+        <div class="panel-head"><div class="panel-dot" style="background:var(--phosphor)"></div>TARGET CHIP</div>
+        <div class="panel-body">
+          ${chip?`
+            <div style="font-family:var(--font-mono);font-size:14px;font-weight:700;color:var(--phosphor)">${chip.name}</div>
+            <div style="font-size:11px;color:var(--text-2);margin-top:2px">${chip.mfr} · ${chip.size} · ${chip.volt}</div>
+            <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${fmtProto(chip.proto)}${fmtBadge(chip.pkg,'var(--text-2)')}</div>
+            <div style="margin-top:8px;font-family:var(--font-mono);font-size:9px;color:var(--text-3)">JEDEC: ${chip.jedec} · Est: ${chip.time}</div>
+          `:`<div style="color:var(--text-3);font-family:var(--font-mono);font-size:11px">No chip selected</div>
+          <button class="btn btn-ghost btn-sm btn-full mt8" onclick="switchView('chips')">⊞ Select Chip</button>`}
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><div class="panel-dot" style="background:var(--cyan)"></div>ADDRESS RANGE</div>
+        <div class="panel-body">
+          <div class="field"><label class="field-lbl">Start Address</label>
+            <div style="display:flex;align-items:center;gap:4px">
+              <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-3)">0x</span>
+              <input class="field-input flex1" value="${S.addrStart}" id="addrStart" oninput="S.addrStart=this.value.replace(/[^0-9A-Fa-f]/g,'').slice(0,8)" style="color:var(--phosphor)">
+            </div>
+          </div>
+          <div class="field"><label class="field-lbl">Length</label>
+            <div style="display:flex;align-items:center;gap:4px">
+              <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-3)">0x</span>
+              <input class="field-input flex1" value="${S.addrLen}" id="addrLen" oninput="S.addrLen=this.value.replace(/[^0-9A-Fa-f]/g,'').slice(0,8)" style="color:var(--cyan)">
+            </div>
+          </div>
+          <div class="toggle-row"><span class="toggle-lbl">Erase before write</span><div class="tog on" onclick="this.classList.toggle('on')"><div class="tog-thumb"></div></div></div>
+          <div class="toggle-row"><span class="toggle-lbl">Verify after write</span><div class="tog on" onclick="this.classList.toggle('on')"><div class="tog-thumb"></div></div></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><div class="panel-dot" style="background:var(--amber)"></div>OPERATIONS</div>
+        <div class="panel-body" style="display:flex;flex-direction:column;gap:5px">
+          ${OPS.filter(o=>!chip||chip.ops.includes(o.id)||o.id==='fuse').map(op=>`
+            <button class="op-btn" id="opbtn-${op.id}" onclick="startOp('${op.id}')" ${!S.connected||S.progRunning?'disabled':''} style="border-color:${S.progOp===op.id?op.color+'88':'var(--border-dim)'};background:${S.progOp===op.id?op.color+'15':''}">
+              <span class="op-icon" style="color:${op.color}">${op.icon}</span>
+              <div><div class="op-lbl" style="color:${op.color}">${op.label}</div><div class="op-desc">${op.desc}</div></div>
+            </button>`).join('')}
+        </div>
+      </div>
+
+      ${zifMap?`<div class="panel">
+        <div class="panel-head"><div class="panel-dot" style="background:var(--phosphor)"></div>ZIF PIN MAP</div>
+        <div class="panel-body"><div class="zif-map">${zifMap}</div></div>
+      </div>`:''}
+
+      <div class="panel">
+        <div class="panel-head"><div class="panel-dot" style="background:var(--purple)"></div>FILE</div>
+        <div class="panel-body" style="display:flex;flex-direction:column;gap:6px">
+          <button class="btn btn-ghost btn-sm btn-full" onclick="addLog('info','File open (native FS API)')">📂 Open Binary</button>
+          <button class="btn btn-ghost btn-sm btn-full" onclick="addLog('info','Saving buffer to disk…');setTimeout(()=>addLog('ok','Buffer saved: dump_'+(S.chip?.name||'unknown')+'.bin'),600)">💾 Save Dump</button>
+          <button class="btn btn-ghost btn-sm btn-full" onclick="switchView('hexeditor')">≡ Open in Hex Editor</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><div class="panel-dot" style="background:var(--cyan)"></div>JSON CHIP IMPORT</div>
+        <div class="panel-body">
+          <textarea class="field-input" rows="3" style="resize:none;font-size:9px;line-height:1.5;width:100%" placeholder='{"jedec":"EF4018","name":"W25Q128","proto":"SPI","vcc":3.3}'></textarea>
+          <div style="display:flex;gap:6px;margin-top:5px">
+            <button class="btn btn-cyan btn-sm flex1" onclick="addLog('ok','Chip imported to NVS DB')">+ Add to DB</button>
+            <button class="btn btn-ghost btn-sm" onclick="addLog('info','SD /chips/*.json…')">SD</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="flex:1;display:flex;flex-direction:column;gap:10px;overflow:hidden">
+      <div class="panel" style="flex-shrink:0">
+        <div class="panel-head"><div class="panel-dot" style="background:var(--phosphor)"></div>PROGRESS
+          <span id="opPercent" style="margin-left:auto;font-family:var(--font-disp);font-size:12px;color:var(--phosphor)">${S.progProgress.toFixed(0)}%</span>
+        </div>
+        <div class="panel-body">
+          <div id="opLabel" style="font-family:var(--font-mono);font-size:10px;color:var(--text-3);margin-bottom:6px">${S.progOp?`${S.progOp.toUpperCase()} · ${chip?.name} · 0x${S.addrStart}…`:'READY — Select operation'}</div>
+          <div class="progress-track" style="margin-bottom:8px"><div class="progress-fill ${S.progRunning?'animated':''}" id="progBarFill" style="width:${S.progProgress}%;background:var(--phosphor)"></div></div>
+          <div id="progStats" style="display:flex;gap:16px;font-family:var(--font-mono);font-size:10px;color:var(--text-3)">
+            Speed: <span id="progSpeed" style="color:var(--cyan)">—</span>
+            &nbsp;Elapsed: <span id="progElapsed" style="color:var(--text-1)">—</span>
+            &nbsp;ETA: <span id="progEta" style="color:var(--amber)">—</span>
+            ${S.progDone?'<span style="color:var(--phosphor);font-weight:700">✓ COMPLETE</span>':''}
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" style="flex:1;display:flex;flex-direction:column;overflow:hidden">
+        <div class="panel-head"><div class="panel-dot" style="background:var(--phosphor)"></div>OPERATION LOG
+          <button class="btn btn-ghost btn-sm" style="margin-left:auto;padding:2px 8px;font-size:9px" onclick="S.logLines=[];document.getElementById('progLog').innerHTML=''">Clear</button>
+          <button class="btn btn-ghost btn-sm" style="padding:2px 8px;font-size:9px" onclick="switchView('analyzer')">⬡ Protocol Analyzer</button>
+        </div>
+        <div class="log-panel" id="progLog" style="flex:1;margin:0;border:none;border-radius:0;padding:8px 12px">
+          ${S.logLines.map(l=>`<div class="log-line"><span class="log-ts">${l.ts}</span><span style="color:${LOG_COLORS[l.type.toUpperCase()]||'var(--text-2)'}">[${l.type.toUpperCase()}] ${l.msg}</span></div>`).join('')}
+          ${S.logLines.length===0?'<span style="color:var(--text-3)">Waiting for operation…</span>':''}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function getZifMap(proto){
+  const maps={
+    SPI:`<div style="text-align:center;color:var(--text-3);font-size:9px;margin-bottom:5px">▼ SOIC-8 / DIP-8</div>
+      <div class="zif-row"><span class="zif-pin">1</span><div class="zif-line"></div><span class="zif-fn zif-cs">/CS</span><div class="zif-body"></div><span class="zif-fn zif-vcc">VCC</span><div class="zif-line"></div><span class="zif-pin">8</span></div>
+      <div class="zif-row"><span class="zif-pin">2</span><div class="zif-line"></div><span class="zif-fn zif-miso">DO</span><span style="width:20px"></span><span class="zif-fn zif-rst">/HOLD</span><div class="zif-line"></div><span class="zif-pin">7</span></div>
+      <div class="zif-row"><span class="zif-pin">3</span><div class="zif-line"></div><span class="zif-fn zif-rst">/WP</span><span style="width:20px"></span><span class="zif-fn zif-sck">CLK</span><div class="zif-line"></div><span class="zif-pin">6</span></div>
+      <div class="zif-row"><span class="zif-pin">4</span><div class="zif-line"></div><span class="zif-fn zif-gnd">GND</span><span style="width:20px"></span><span class="zif-fn zif-mosi">DI</span><div class="zif-line"></div><span class="zif-pin">5</span></div>`,
+    ISP:`<div style="text-align:center;color:var(--text-3);font-size:9px;margin-bottom:5px">▼ ISP 6-pin header</div>
+      <div class="zif-row"><span class="zif-pin">1</span><div class="zif-line"></div><span class="zif-fn zif-mosi">MOSI</span><span style="width:20px"></span><span class="zif-fn zif-miso">MISO</span><div class="zif-line"></div><span class="zif-pin">2</span></div>
+      <div class="zif-row"><span class="zif-pin">3</span><div class="zif-line"></div><span class="zif-fn zif-sck">SCK</span><span style="width:20px"></span><span class="zif-fn zif-vcc">VCC</span><div class="zif-line"></div><span class="zif-pin">4</span></div>
+      <div class="zif-row"><span class="zif-pin">5</span><div class="zif-line"></div><span class="zif-fn zif-rst">RST</span><span style="width:20px"></span><span class="zif-fn zif-gnd">GND</span><div class="zif-line"></div><span class="zif-pin">6</span></div>`,
+    SWD:`<div style="text-align:center;color:var(--text-3);font-size:9px;margin-bottom:5px">▼ SWD / Cortex-M</div>
+      <div class="zif-row"><span class="zif-pin">1</span><div class="zif-line"></div><span class="zif-fn zif-vcc">VCC</span><span style="width:20px"></span><span class="zif-fn zif-mosi">SWDIO</span><div class="zif-line"></div><span class="zif-pin">2</span></div>
+      <div class="zif-row"><span class="zif-pin">3</span><div class="zif-line"></div><span class="zif-fn zif-gnd">GND</span><span style="width:20px"></span><span class="zif-fn zif-sck">SWCLK</span><div class="zif-line"></div><span class="zif-pin">4</span></div>
+      <div class="zif-row"><span class="zif-pin">5</span><div class="zif-line"></div><span class="zif-fn zif-gnd">GND</span><span style="width:20px"></span><span class="zif-fn zif-rst">SWO</span><div class="zif-line"></div><span class="zif-pin">6</span></div>`,
+    I2C:`<div style="text-align:center;color:var(--text-3);font-size:9px;margin-bottom:5px">▼ DIP-8 (24xxx EEPROM)</div>
+      <div class="zif-row"><span class="zif-pin">1</span><div class="zif-line"></div><span class="zif-fn zif-gnd">A0</span><span style="width:20px"></span><span class="zif-fn zif-vcc">VCC</span><div class="zif-line"></div><span class="zif-pin">8</span></div>
+      <div class="zif-row"><span class="zif-pin">3</span><div class="zif-line"></div><span class="zif-fn zif-gnd">WP</span><span style="width:20px"></span><span class="zif-fn zif-mosi">SDA</span><div class="zif-line"></div><span class="zif-pin">6</span></div>
+      <div class="zif-row"><span class="zif-pin">4</span><div class="zif-line"></div><span class="zif-fn zif-gnd">GND</span><span style="width:20px"></span><span class="zif-fn zif-sck">SCL</span><div class="zif-line"></div><span class="zif-pin">5</span></div>`,
+  };
+  return maps[proto]||`<div style="color:var(--text-3);font-size:9px;text-align:center;padding:4px">ZIF map: ${proto}</div>`;
+}
+
+let progTimer=null,progElapsed=0;
+function startOp(op){
+  if(S.progRunning||!S.connected)return;
+  if(!S.chip){addLog('warn','No chip selected');return;}
+  if(S.vcc<0.5){addLog('warn','Vcc too low. Set Vcc before operation.');return;}
+  clearInterval(progTimer);
+  S.progOp=op;S.progRunning=true;S.progProgress=0;S.progDone=false;progElapsed=0;
+  const label=document.getElementById('opLabel');
+  if(label)label.textContent=`${op.toUpperCase()} · ${S.chip.name} · 0x${S.addrStart}…`;
+  document.getElementById('sbStatus').textContent=op.toUpperCase();
+  addLog('info',`Starting ${op.toUpperCase()} · addr:0x${S.addrStart} len:0x${S.addrLen}`);
+  addLog('TX',`CMD: 0x${op==='erase'?'C7':op==='write'?'02':'03'} → RP2350B PIO engine`);
+  const steps=[
+    [10,()=>addLog('ok',`JEDEC verified: ${S.chip.jedec!=='--'?S.chip.jedec:'N/A'} → ${S.chip.name}`)],
+    [25,()=>addLog('ok',`${op==='erase'?'Erasing sector 0x000000':'Reading page 0x0000'}…`)],
+    [50,()=>addLog('info','50% complete · CRC running in background…')],
+    [75,()=>addLog('ok',`75% · ${Math.floor(parseInt(S.addrLen,16)*0.75/1024)} KB processed`)],
+    [100,()=>{addLog('ok',`${op.toUpperCase()} COMPLETED · CRC32: 0xA3F4C21B ✓`);finishOp();}],
+  ];
+  let stepIdx=0;
+  progTimer=setInterval(()=>{
+    S.progProgress+=Math.random()*2.5+0.8;
+    if(S.progProgress>100)S.progProgress=100;
+    progElapsed+=0.1;
+    const bar=document.getElementById('progBarFill');
+    const pct=document.getElementById('opPercent');
+    if(bar)bar.style.width=S.progProgress+'%';
+    if(pct)pct.textContent=S.progProgress.toFixed(0)+'%';
+    const spd=Math.floor(Math.random()*400+600);
+    const eta=S.progProgress<100?(((100-S.progProgress)/S.progProgress)*progElapsed).toFixed(1)+'s':'0.0s';
+    const spEl=document.getElementById('progSpeed');const etEl=document.getElementById('progEta');const elEl=document.getElementById('progElapsed');
+    if(spEl)spEl.textContent=spd+' KB/s';if(etEl)etEl.textContent=eta;if(elEl)elEl.textContent=progElapsed.toFixed(1)+'s';
+    if(stepIdx<steps.length&&S.progProgress>=steps[stepIdx][0]){steps[stepIdx][1]();stepIdx++;}
+    if(S.progProgress>=100)clearInterval(progTimer);
+  },100);
+}
+function finishOp(){
+  S.progRunning=false;S.progDone=true;
+  document.getElementById('sbStatus').textContent='DONE';
+  const bar=document.getElementById('progBarFill');
+  if(bar)bar.style.background='var(--phosphor)';
+}
+
+// ── HEX EDITOR ────────────────────────────────────────────────────────────────
+function renderHexEditor(c){
+  function genRows(n=24,seed=0x41){
+    const rows=[];
+    for(let r=0;r<n;r++){
+      const addr=(r*16).toString(16).padStart(8,'0').toUpperCase();
+      const bytes=Array.from({length:16},(_,i)=>((seed+r*16+i)&0xFF));
+      const hex=bytes.map(b=>b.toString(16).padStart(2,'0').toUpperCase());
+      const ascii=bytes.map(b=>(b>=32&&b<127)?String.fromCharCode(b):'·');
+      rows.push({addr,hex,bytes,ascii});
+    }
+    return rows;
+  }
+  const rows=genRows();
+  c.innerHTML=`
+  <div style="padding:14px;height:100%;display:flex;flex-direction:column;gap:10px;overflow:hidden">
+    <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+      <div class="section-title" style="margin-bottom:0"><div class="section-accent"></div><div class="section-lbl">Hex Editor</div></div>
+      ${S.chip?`<span style="font-family:var(--font-mono);font-size:10px;color:var(--phosphor)">${S.chip.name}</span>`:''}
+      <div style="flex:1"></div>
+      <input placeholder="Find bytes e.g. FF A0 00" id="hexSearch" style="width:200px;padding:5px 10px;font-size:11px;border-radius:var(--r-md)" oninput="hexSearch()">
+      <span id="hexSearchInfo" style="font-family:var(--font-mono);font-size:10px;color:var(--text-3)"></span>
+      <input id="hexGoto" placeholder="0x000000" style="width:90px;padding:5px 8px;font-size:11px;color:var(--phosphor);border-radius:var(--r-sm)" onkeydown="if(event.key==='Enter')hexGoto()">
+      <button class="btn btn-ghost btn-sm" id="editToggle" onclick="toggleHexEdit()">✎ Read-Only</button>
+      <button class="btn btn-cyan btn-sm">↓ Import</button>
+      <button class="btn btn-amber btn-sm">↑ Export</button>
+    </div>
+
+    <div style="flex:1;overflow:auto;background:var(--bg-void);border:1px solid var(--border-dim);border-radius:var(--r-lg)">
+      <div style="font-family:var(--font-mono);font-size:11px;min-width:820px">
+        <div class="hex-grid" style="padding:7px 14px;background:var(--bg-base);border-bottom:1px solid var(--border-dim);position:sticky;top:0;z-index:5">
+          <span style="color:var(--text-3);font-size:9px">OFFSET</span>
+          ${Array.from({length:16},(_,i)=>`<span style="color:var(--text-3);font-size:9px;text-align:center">${i.toString(16).toUpperCase().padStart(2,'0')}</span>`).join('')}
+          <span style="color:var(--text-3);font-size:9px;padding-left:14px">ASCII</span>
+        </div>
+        ${rows.map((row,ri)=>`
+          <div class="hex-grid" style="padding:2px 14px;background:${ri%2===0?'transparent':'rgba(255,255,255,0.01)'}" onmouseenter="this.style.background='var(--bg-hover)'" onmouseleave="this.style.background='${ri%2===0?'transparent':'rgba(255,255,255,0.01)'}'">
+            <span style="color:var(--text-3);user-select:none">${row.addr}</span>
+            ${row.hex.map((b,bi)=>{
+              const isSel=S.hexSelected===ri+'-'+bi;
+              const isZ=b==='00',isF=b==='FF';
+              return `<span class="hex-cell${isSel?' sel':isZ?' zero':isF?' ff':''}" onclick="selectHexByte(${ri},${bi},${row.bytes[bi]})">${b}</span>`;
+            }).join('')}
+            <span style="padding-left:14px;color:var(--text-3);letter-spacing:.04em">${row.ascii.join('')}</span>
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <div style="display:flex;gap:14px;padding:6px 10px;background:var(--bg-base);border:1px solid var(--border-dim);border-radius:var(--r-md);font-family:var(--font-mono);font-size:10px;color:var(--text-3);flex-shrink:0" id="hexStatus">
+      <span id="hexByteInfo">Select a byte to inspect</span>
+      <span style="margin-left:auto">Size: 0x${(rows.length*16).toString(16).toUpperCase()} bytes · Encoding: HEX</span>
+    </div>
+  </div>`;
+}
+function selectHexByte(r,b,val){
+  S.hexSelected=r+'-'+b;
+  const el=document.getElementById('hexByteInfo');
+  if(el)el.innerHTML=`Offset: <b style="color:var(--phosphor)">0x${(r*16+b).toString(16).padStart(8,'0').toUpperCase()}</b> &nbsp; Dec: <b style="color:var(--cyan)">${val}</b> &nbsp; Hex: <b style="color:var(--amber)">0x${val.toString(16).padStart(2,'0').toUpperCase()}</b> &nbsp; Bin: <b style="color:var(--purple)">${val.toString(2).padStart(8,'0')}</b>`;
+  document.querySelectorAll('.hex-cell').forEach(e=>e.classList.remove('sel'));
+  event.target.classList.add('sel');
+}
+function toggleHexEdit(){
+  const b=document.getElementById('editToggle');
+  if(b)b.textContent=b.textContent.includes('Read-Only')?'✎ Edit ON':'✎ Read-Only';
+}
+function hexSearch(){addLog('info','Hex search: '+document.getElementById('hexSearch')?.value);}
+function hexGoto(){addLog('info','Goto: '+document.getElementById('hexGoto')?.value);}
+
+// ── LOGIC ANALYZER ─────────────────────────────────────────────────────────────
+function renderLA(c){
+  const channels=[
+    ['CH00','SCL','#00e5a0'],['CH01','SDA','#00d4ff'],['CH02','SCK','#9b6dff'],['CH03','MOSI','#ffb347'],
+    ['CH04','MISO','#f7e33a'],['CH05','CS','#ff3b5c'], ['CH06','TX','#00e5a0'], ['CH07','RX','#00d4ff'],
+    ['CH08','IRQ','#9b6dff'],['CH09','RST','#ffb347'],['CH10','D0','#f7e33a'], ['CH11','D1','#ff3b5c'],
+    ['CH12','D2','#00e5a0'],['CH13','D3','#00d4ff'], ['CH14','D4','#9b6dff'], ['CH15','D5','#ffb347'],
+  ];
+  c.innerHTML=`
+  <div style="padding:10px;height:100%;display:flex;flex-direction:column;gap:8px;overflow:hidden">
+    <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+      <div style="display:flex;align-items:center;gap:6px;background:var(--bg-panel);border:1px solid var(--border-dim);border-radius:var(--r-sm);padding:4px 10px;font-family:var(--font-mono);font-size:10px;color:var(--text-2)">
+        DIV: <input value="100μs" style="width:70px;background:transparent;border:none;color:var(--cyan);font-family:var(--font-mono);font-size:10px">
+      </div>
+      <select style="padding:4px 8px;font-size:10px;border-radius:var(--r-sm);width:100px"><option>200 MS/s</option><option selected>100 MS/s</option><option>10 MS/s</option></select>
+      <select style="padding:4px 8px;font-size:10px;border-radius:var(--r-sm);width:80px"><option>8 CH</option><option selected>16 CH</option></select>
+      <button class="btn btn-sm" id="laRunBtn" onclick="toggleLA()" style="background:rgba(0,255,163,.12);border-color:var(--phos-dim);color:var(--phosphor)">⏹ STOP</button>
+      <button class="btn btn-ghost btn-sm" onclick="clearLA()">⬜ Clear</button>
+      <button class="btn btn-ghost btn-sm">📐 Measure</button>
+      <button class="btn btn-ghost btn-sm">💾 Export</button>
+      <div style="display:flex;align-items:center;gap:6px;padding:4px 10px;background:var(--bg-panel);border:1px solid var(--border-dim);border-radius:var(--r-sm);margin-left:auto;font-family:var(--font-mono);font-size:10px;color:var(--text-2)">
+        CURSOR A: <span style="color:var(--cyan)">12.4 μs</span> &nbsp; ΔT: <span style="color:var(--phosphor)">5.2 μs</span>
+      </div>
+    </div>
+    <div style="flex:1;display:flex;background:var(--bg-void);border:1px solid var(--border-dim);border-radius:var(--r-lg);overflow:hidden;min-height:0">
+      <div style="width:120px;flex-shrink:0;border-right:1px solid var(--border-dim);background:var(--bg-panel);overflow-y:auto">
+        ${channels.map(ch=>`<div class="la-ch"><span class="la-ch-num">${ch[0].slice(-2)}</span><span class="la-ch-lbl" style="color:${ch[2]}">${ch[1]}</span><div class="la-ch-bar" style="background:${ch[2]}"></div></div>`).join('')}
+      </div>
+      <div style="flex:1;position:relative;overflow:hidden">
+        <canvas id="laCanvas" style="display:block;cursor:crosshair"></canvas>
+      </div>
+    </div>
+    <div style="height:100px;flex-shrink:0;border-top:1px solid var(--border-dim);background:var(--bg-panel);overflow-x:auto;overflow-y:hidden;display:flex;align-items:stretch">
+      <div style="width:120px;flex-shrink:0;border-right:1px solid var(--border-dim);padding:6px 8px;display:flex;flex-direction:column;gap:4px">
+        <div style="font-family:var(--font-mono);font-size:9px;font-weight:600;letter-spacing:1px;color:var(--text-3)">DECODED</div>
+        <select style="font-size:9px;padding:2px 4px;border-radius:var(--r-sm)"><option>I²C</option><option>SPI</option><option>UART</option></select>
+      </div>
+      <div style="flex:1;padding:6px;overflow-x:auto;display:flex;flex-direction:column;gap:4px">
+        ${[
+          ['I²C CH0/1','start','0x68 W','ack','0x6B','ack','0x00','ack','stop','start','0x68 R','ack','0x47','nak','stop'],
+          ['SPI CH2-5','CS↓','0x9F','0xEF','0x40','0x18','CS↑','0x06','CS↓','0x20','0x00','0x00','0x00','CS↑'],
+          ['UART CH6','0x55','U','0x4E','N','0x49','I','0x4C','L','0x41','A','0x42','B'],
+        ].map(([lbl,...tokens])=>{
+          const tokColors={'start':'var(--phosphor)','stop':'var(--amber)','ack':'rgba(0,255,163,.7)','nak':'var(--red)','CS↓':'var(--cyan)','CS↑':'var(--cyan)'};
+          const tokBg={'start':'rgba(0,255,163,.15)','stop':'rgba(255,179,71,.15)','ack':'rgba(0,255,163,.1)','nak':'rgba(255,59,92,.15)','CS↓':'rgba(0,212,255,.15)','CS↑':'rgba(0,212,255,.15)'};
+          return `<div style="display:flex;align-items:center;gap:3px;height:22px">
+            <span style="font-family:var(--font-mono);font-size:9px;color:var(--text-3);width:60px;flex-shrink:0">${lbl}:</span>
+            ${tokens.map(t=>`<span class="la-decode-token" style="border-color:${tokColors[t]||'rgba(155,109,255,.3)'};color:${tokColors[t]||'var(--purple)'};background:${tokBg[t]||'rgba(155,109,255,.15)'}">${t}</span>`).join('')}
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  </div>`;
+  requestAnimationFrame(()=>drawLA(channels));
+}
+function drawLA(channels){
+  const canvas=document.getElementById('laCanvas');
+  if(!canvas)return;
+  const wrap=canvas.parentElement;
+  canvas.width=wrap.clientWidth;canvas.height=wrap.clientHeight;
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width,H=canvas.height;
+  const nch=channels.length,chH=H/nch;
+  ctx.fillStyle='#020810';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(30,50,70,.5)';ctx.lineWidth=1;
+  for(let x=0;x<W;x+=50){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  channels.forEach((ch,i)=>{
+    const y=i*chH,high=y+3,low=y+chH-3;
+    ctx.strokeStyle=ch[2]+'15';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(0,y+chH);ctx.lineTo(W,y+chH);ctx.stroke();
+    ctx.strokeStyle=ch[2];ctx.lineWidth=1.5;ctx.shadowColor=ch[2];ctx.shadowBlur=3;
+    ctx.beginPath();
+    let x2=0,curY=low;ctx.moveTo(x2,curY);
+    const period=30+Math.random()*80;
+    while(x2<W){const adv=period*(0.5+Math.random());ctx.lineTo(x2,curY);ctx.lineTo(x2+2,curY===high?low:high);curY=curY===high?low:high;x2+=adv;}
+    ctx.lineTo(W,curY);ctx.stroke();ctx.shadowBlur=0;
+  });
+  ctx.strokeStyle='rgba(255,255,255,.25)';ctx.setLineDash([4,4]);ctx.lineWidth=1;
+  [W*.35,W*.52].forEach(x=>{ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();});
+  ctx.setLineDash([]);
+  if(S.laRunning)laAnim=setTimeout(()=>drawLA(channels),400+Math.random()*300);
+}
+function toggleLA(){
+  S.laRunning=!S.laRunning;
+  const btn=document.getElementById('laRunBtn');
+  if(btn){
+    btn.textContent=S.laRunning?'⏹ STOP':'▶ RUN';
+    if(S.laRunning){btn.style.background='rgba(0,255,163,.12)';btn.style.color='var(--phosphor)';}
+    else{btn.style.background='rgba(255,59,92,.12)';btn.style.color='var(--red)';}
+  }
+}
+function clearLA(){const c=document.getElementById('laCanvas');if(c){const ctx=c.getContext('2d');ctx.fillStyle='#020810';ctx.fillRect(0,0,c.width,c.height);}}
+
+// ── OSCILLOSCOPE ──────────────────────────────────────────────────────────────
+function renderOsc(c){
+  c.innerHTML=`
+  <div style="padding:10px;height:100%;display:flex;flex-direction:column;gap:8px;overflow:hidden">
+    <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+      ${[['CH1','#00d4ff','200mV/div'],['CH2','#ffb347','1V/div']].map(([ch,col,val])=>`
+        <div style="display:flex;align-items:center;gap:6px;padding:4px 10px;background:var(--bg-panel);border:1px solid var(--border-dim);border-radius:var(--r-sm);font-family:var(--font-mono);font-size:10px">
+          <span style="color:${col};font-weight:600">${ch}</span>
+          <select style="padding:2px 4px;font-size:10px;border-radius:var(--r-sm);color:${col};background:transparent;border-color:${col}44"><option>${val}</option><option>500mV</option><option>1V/div</option></select>
+        </div>`).join('')}
+      <div style="display:flex;align-items:center;gap:6px;padding:4px 10px;background:var(--bg-panel);border:1px solid var(--border-dim);border-radius:var(--r-sm);font-family:var(--font-mono);font-size:10px;color:var(--text-2)">
+        T/div <select style="padding:2px 4px;font-size:10px;border-radius:var(--r-sm)"><option>1μs</option><option>5μs</option><option selected>10μs</option><option>50μs</option></select>
+      </div>
+      <button class="btn btn-sm" id="oscRunBtn" onclick="toggleOsc()" style="background:rgba(255,59,92,.12);border-color:rgba(255,59,92,.4);color:var(--red)">⏹ STOP</button>
+      <button class="btn btn-ghost btn-sm" onclick="addLog('info','Auto-set applied')">⚡ AUTO</button>
+      <button class="btn btn-ghost btn-sm">📐 CURSOR</button>
+      <button class="btn btn-ghost btn-sm">📸 SNAP</button>
+      <button class="btn btn-ghost btn-sm" style="margin-left:auto">💾 EXPORT</button>
+    </div>
+    <div style="flex:1;display:flex;gap:8px;min-height:0">
+      <div style="flex:1;display:flex;flex-direction:column;gap:6px">
+        <div class="osc-canvas-wrap"><canvas id="oscCanvas" style="position:relative;z-index:1;display:block"></canvas></div>
+        <div style="display:flex;gap:4px">
+          ${[['CH1 FREQ','1.000 kHz','var(--cyan)'],['CH1 Vpp','3.28 V','var(--cyan)'],['CH1 Vrms','1.16 V','var(--cyan)'],['CH1 DUTY','50.0 %','var(--cyan)'],['CH2 FREQ','500 Hz','var(--amber)'],['CH2 Vpp','1.65 V','var(--amber)'],['PHASE ΔΦ','90.0 °','var(--purple)'],['PERIOD','1.00 ms','var(--phosphor)']].map(([l,v,col])=>`
+            <div class="meas-card" style="flex:1"><div class="meas-lbl">${l}</div><div class="meas-val" style="color:${col}">${v}</div></div>`).join('')}
+        </div>
+      </div>
+      <div style="width:190px;display:flex;flex-direction:column;gap:8px;overflow-y:auto">
+        ${[['CH1','var(--cyan)'],['CH2','var(--amber)']].map(([ch,col])=>`
+          <div class="panel">
+            <div class="panel-head"><div class="panel-dot" style="background:${col}"></div>${ch} CONTROLS</div>
+            <div class="panel-body">
+              <div style="font-family:var(--font-mono);font-size:9px;color:var(--text-3);margin-bottom:3px">OFFSET</div>
+              <input type="range" class="slider-range" min="-50" max="50" value="0" style="accent-color:${col}">
+              <div style="display:flex;gap:3px;margin-top:8px">
+                ${['DC','AC','GND'].map(m=>`<button class="btn btn-ghost btn-sm flex1" style="padding:2px 0;font-size:9px">${m}</button>`).join('')}
+              </div>
+              <div class="toggle-row mt8"><span class="toggle-lbl">Invert</span><div class="tog" onclick="this.classList.toggle('on')"><div class="tog-thumb"></div></div></div>
+              <div class="toggle-row"><span class="toggle-lbl">BW 20MHz</span><div class="tog on" onclick="this.classList.toggle('on')"><div class="tog-thumb"></div></div></div>
+            </div>
+          </div>`).join('')}
+        <div class="panel">
+          <div class="panel-head"><div class="panel-dot" style="background:var(--text-2)"></div>MATH / FFT</div>
+          <div class="panel-body">
+            <div class="field"><label class="field-lbl">Operation</label>
+              <select class="field-input"><option>FFT CH1</option><option>CH1+CH2</option><option>CH1-CH2</option></select>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div class="panel-dot" style="background:var(--purple)"></div>ACQUIRE</div>
+          <div class="panel-body">
+            <div class="field"><label class="field-lbl">Mode</label>
+              <select class="field-input"><option>Normal</option><option>Average(8)</option><option>Peak Detect</option></select>
+            </div>
+            <div class="field"><label class="field-lbl">Depth</label>
+              <select class="field-input"><option>14K</option><option selected>56K</option><option>1M</option></select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+  requestAnimationFrame(()=>{drawOsc();if(S.oscRunning)animateOsc();});
+}
+let oscT2=0;
+function drawOsc(){
+  const canvas=document.getElementById('oscCanvas');if(!canvas)return;
+  const wrap=canvas.parentElement;canvas.width=wrap.clientWidth;canvas.height=wrap.clientHeight;
+  const ctx=canvas.getContext('2d');const W=canvas.width,H=canvas.height,cx=W/2,cy=H/2;
+  ctx.fillStyle='#020810';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(0,180,100,.1)';ctx.lineWidth=1;
+  for(let x=0;x<W;x+=W/10){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=H/8){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  ctx.strokeStyle='rgba(0,200,120,.2)';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(0,cy);ctx.lineTo(W,cy);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cx,0);ctx.lineTo(cx,H);ctx.stroke();
+  [[W,'#00d4ff',1,0],[W*.6,'#ffb347',.7,.5]].forEach(([freq,col,amp,phase])=>{
+    ctx.strokeStyle=col;ctx.lineWidth=2;ctx.shadowColor=col;ctx.shadowBlur=5;
+    ctx.beginPath();
+    for(let px=0;px<W;px++){
+      const t=(px/W)*3*Math.PI*2+oscT2+phase;
+      const y=cy-Math.sin(t)*H*0.35*amp;
+      px===0?ctx.moveTo(px,y):ctx.lineTo(px,y);
+    }
+    ctx.stroke();ctx.shadowBlur=0;
+  });
+}
+function animateOsc(){if(!S.oscRunning)return;oscT2+=0.05;drawOsc();oscAnim=requestAnimationFrame(animateOsc);}
+function toggleOsc(){
+  S.oscRunning=!S.oscRunning;
+  const btn=document.getElementById('oscRunBtn');
+  if(btn){
+    btn.textContent=S.oscRunning?'⏹ STOP':'▶ RUN';
+    if(S.oscRunning){btn.style.background='rgba(255,59,92,.12)';btn.style.color='var(--red)';animateOsc();}
+    else{btn.style.background='rgba(0,255,163,.12)';btn.style.color='var(--phosphor)';}
+  }
+}
+
+// ── SIGNAL GENERATOR ──────────────────────────────────────────────────────────
+const WAVEFORMS={
+  sine:   t=>Math.sin(t*Math.PI*2),
+  square: t=>(t%1<.5)?1:-1,
+  triangle:t=>{const p=t%1;return p<.5?p*4-1:(1-p)*4-1},
+  sawtooth:t=>(t%1)*2-1,
+  ramp:   t=>1-(t%1)*2,
+  noise:  _=>Math.random()*2-1,
+  pulse:  t=>(t%1<.2)?1:-1,
+  sinc:   t=>{const x=(t%1-.5)*6*Math.PI;return x===0?1:Math.sin(x)/x},
+};
+const WF_SVGS={
+  sine:'M0 12 Q5 2 10 12 Q15 22 20 12 Q25 2 30 12 Q35 22 40 12',
+  square:'M0 18 L0 6 L10 6 L10 18 L20 18 L20 6 L30 6 L30 18 L40 18',
+  triangle:'M0 18 L10 6 L20 18 L30 6 L40 18',
+  sawtooth:'M0 18 L10 6 L10 18 L20 6 L20 18 L30 6 L30 18 L40 6',
+  ramp:'M0 6 L10 18 L10 6 L20 18 L20 6 L30 18 L30 6 L40 18',
+  noise:'M0 12 L3 8 L5 15 L8 6 L11 18 L14 10 L17 14 L20 7 L23 16 L26 9 L29 13 L32 5 L35 17 L40 12',
+  pulse:'M0 18 L0 6 L4 6 L4 18 L14 18 L14 6 L18 6 L18 18 L28 18 L28 6 L32 6 L32 18 L40 18',
+  sinc:'M0 12 Q5 12 10 4 Q15 18 20 8 Q22 4 24 8 Q28 14 32 10 Q36 8 40 12',
+};
+function fmtFreq(f){if(f>=1e6)return(f/1e6).toFixed(3)+' MHz';if(f>=1000)return(f/1000).toFixed(3)+' kHz';return f+' Hz';}
+function renderGen(c){
+  c.innerHTML=`
+  <div style="padding:10px;height:100%;display:flex;gap:10px;overflow:hidden">
+    <div style="width:200px;display:flex;flex-direction:column;gap:4px;flex-shrink:0;overflow-y:auto">
+      <div class="panel-head" style="border:1px solid var(--border-dim);border-radius:var(--r-md) var(--r-md) 0 0;border-bottom:none;padding:7px 10px">WAVEFORM</div>
+      <div style="display:flex;flex-direction:column;gap:3px">
+        ${Object.keys(WAVEFORMS).map(w=>`
+          <div class="wf-btn ${S.genWave===w?'active':''}" id="wfbtn-${w}" onclick="selectWave('${w}')">
+            <svg viewBox="0 0 40 24" style="width:40px;height:20px"><path d="${WF_SVGS[w]}" fill="none" stroke="${S.genWave===w?'var(--amber)':'var(--text-3)'}" stroke-width="1.5"/></svg>
+            <span>${w.charAt(0).toUpperCase()+w.slice(1)}</span>
+          </div>`).join('')}
+      </div>
+      <div class="panel" style="margin-top:4px">
+        <div class="panel-head" style="border:none;padding:7px 10px 5px"><div class="panel-dot" style="background:var(--purple)"></div>MODULATION</div>
+        <div class="panel-body">
+          <div class="field"><label class="field-lbl">Mode</label>
+            <select class="field-input"><option selected>None</option><option>AM</option><option>FM</option><option>PM</option><option>FSK</option><option>PWM</option></select>
+          </div>
+          <div class="field"><label class="field-lbl">Mod Freq</label><input class="field-input" value="100" style="color:var(--purple)"></div>
+          <div class="field"><label class="field-lbl">Mod Depth %</label><input class="field-input" value="50" style="color:var(--purple)"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head" style="border:none;padding:7px 10px 5px"><div class="panel-dot" style="background:var(--cyan)"></div>SWEEP</div>
+        <div class="panel-body">
+          <div class="field-row">
+            <div class="field"><label class="field-lbl">Start Hz</label><input class="field-input" value="100" style="color:var(--cyan)"></div>
+            <div class="field"><label class="field-lbl">Stop Hz</label><input class="field-input" value="10000" style="color:var(--cyan)"></div>
+          </div>
+          <div class="field"><label class="field-lbl">Time (s)</label><input class="field-input" value="1.0" style="color:var(--cyan)"></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="flex:1;display:flex;flex-direction:column;gap:0;background:#020810;border:1px solid var(--border-mid);border-radius:var(--r-lg);overflow:hidden;position:relative">
+      <div style="position:absolute;top:10px;left:14px;font-family:var(--font-disp);font-size:20px;font-weight:700;color:var(--amber);z-index:1" id="genFreqLabel">${fmtFreq(S.genFreq)}</div>
+      <div style="position:absolute;top:36px;left:14px;font-family:var(--font-mono);font-size:12px;color:var(--amber);opacity:.7;z-index:1" id="genAmpLabel">${S.genAmp.toFixed(2)}Vpp</div>
+      <canvas id="genCanvas" style="display:block;flex:1;width:100%;height:100%"></canvas>
+      <div style="position:absolute;bottom:10px;right:14px;z-index:1">
+        <button class="btn btn-amber btn-sm" id="genRunBtn" onclick="toggleGen()">▶ OUTPUT ON</button>
+      </div>
+    </div>
+
+    <div style="width:200px;display:flex;flex-direction:column;gap:8px;flex-shrink:0;overflow-y:auto">
+      <div class="panel">
+        <div class="panel-head"><div class="panel-dot" style="background:var(--amber)"></div>PARAMETERS</div>
+        <div class="panel-body">
+          ${[
+            ['Frequency','freq','Hz',0.1,25000000,S.genFreq,'fmtFreq','genFreqLabel'],
+            ['Amplitude (V)','amp','V',0.01,5,S.genAmp,'toFixed2','genAmpLabel'],
+            ['DC Offset (V)','off','V',-2.5,2.5,S.genOffset,'toFixed2',null],
+            ['Duty Cycle (%)','duty','%',1,99,S.genDuty,'int',null],
+            ['Phase (°)','phase','°',0,360,0,'int',null],
+          ].map(([l,k,u,min,max,val,fmt,upd])=>`
+            <div style="margin-bottom:10px">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">
+                <span style="font-family:var(--font-mono);font-size:9px;color:var(--text-3);text-transform:uppercase">${l}</span>
+                <span style="font-family:var(--font-disp);font-size:13px;font-weight:700;color:var(--amber)" id="gen${k}Val">${k==='freq'?fmtFreq(val):val.toFixed?val.toFixed(2):val}</span>
+              </div>
+              <input type="range" class="slider-range" min="${min}" max="${max}" step="${min<1?0.01:1}" value="${val}" oninput="updateGenParam('${k}',this.value)">
+            </div>`).join('')}
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div class="panel-dot" style="background:var(--phosphor)"></div>OUTPUT STATUS</div>
+        <div class="panel-body">
+          ${[['DAC Channels','2 × 12-bit'],['Max Freq','25 MHz'],['Resolution','14-bit eff.'],['SNR','~68 dB'],['Output Z','50 Ω']].map(([k,v])=>`
+            <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:10px;border-bottom:1px solid var(--border-dim);padding-bottom:3px;margin-bottom:3px">
+              <span style="color:var(--text-3)">${k}</span><span style="color:var(--phosphor)">${v}</span>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>
+  </div>`;
+  requestAnimationFrame(drawGen);
+}
+function selectWave(w){
+  S.genWave=w;
+  document.querySelectorAll('[id^="wfbtn-"]').forEach(b=>b.classList.remove('active'));
+  const wb=document.getElementById('wfbtn-'+w);if(wb)wb.classList.add('active');
+  drawGen();
+}
+function updateGenParam(k,val){
+  const v=parseFloat(val);
+  if(k==='freq'){S.genFreq=v;const e=document.getElementById('genfreqVal');if(e)e.textContent=fmtFreq(v);const l=document.getElementById('genFreqLabel');if(l)l.textContent=fmtFreq(v);}
+  else if(k==='amp'){S.genAmp=v;const e=document.getElementById('genampVal');if(e)e.textContent=v.toFixed(2);const l=document.getElementById('genAmpLabel');if(l)l.textContent=v.toFixed(2)+'Vpp';}
+  else if(k==='off'){S.genOffset=v;const e=document.getElementById('genoffVal');if(e)e.textContent=v.toFixed(2);}
+  else if(k==='duty'){S.genDuty=Math.round(v);const e=document.getElementById('gendutyVal');if(e)e.textContent=Math.round(v);}
+  else if(k==='phase'){const e=document.getElementById('genphaseVal');if(e)e.textContent=Math.round(v);}
+  drawGen();
+}
+let genT2=0;
+function drawGen(){
+  const canvas=document.getElementById('genCanvas');if(!canvas)return;
+  const wrap=canvas.parentElement;canvas.width=wrap.clientWidth;canvas.height=wrap.clientHeight;
+  const ctx=canvas.getContext('2d');const W=canvas.width,H=canvas.height;
+  ctx.fillStyle='#020810';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(255,140,0,.06)';ctx.lineWidth=1;
+  for(let x=0;x<W;x+=W/10){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=H/8){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  const fn=WAVEFORMS[S.genWave]||WAVEFORMS.sine;
+  const cy=H/2,amp=(H*.38)*(S.genAmp/5),offsetPx=(S.genOffset/2.5)*H*.2;
+  ctx.strokeStyle='rgba(255,179,71,.9)';ctx.lineWidth=2;ctx.shadowColor='rgba(255,179,71,.5)';ctx.shadowBlur=6;
+  ctx.beginPath();
+  for(let px=0;px<W;px++){const t=(px/W)*3+genT2;const y=cy-offsetPx-fn(t)*amp;px===0?ctx.moveTo(px,y):ctx.lineTo(px,y);}
+  ctx.stroke();ctx.shadowBlur=0;
+  ctx.strokeStyle='rgba(255,255,255,.08)';ctx.setLineDash([4,4]);
+  ctx.beginPath();ctx.moveTo(0,cy-offsetPx);ctx.lineTo(W,cy-offsetPx);ctx.stroke();ctx.setLineDash([]);
+  if(S.genRunning){genT2+=0.06;genAnim=requestAnimationFrame(drawGen);}
+}
+function toggleGen(){
+  S.genRunning=!S.genRunning;
+  const btn=document.getElementById('genRunBtn');
+  if(btn){
+    btn.textContent=S.genRunning?'⏹ OUTPUT OFF':'▶ OUTPUT ON';
+    btn.style.background=S.genRunning?'rgba(255,59,92,.15)':'rgba(255,179,71,.12)';
+    btn.style.color=S.genRunning?'var(--red)':'var(--amber)';
+  }
+  if(S.genRunning)drawGen();
+}
+
+// ── PROTOCOL ANALYZER ─────────────────────────────────────────────────────────
+function renderAnalyzer(c){
+  const sigs=[
+    ['CLK', '#00e5a0','▁▔▁▔▁▔▁▔▁▔▁▔▁▔▁▔▁▔▁▔▁▔▁▔▁▔▁▔▁▔▁'],
+    ['MOSI','#00d4ff','▁▁▔▔▁▁▔▔▔▁▁▁▔▔▁▁▔▔▔▁▁▔▔▁▁▔▔▁▁▔▔'],
+    ['MISO','#ffb347','▁▁▁▁▔▔▁▁▁▔▔▔▁▁▁▔▁▁▁▔▔▁▁▁▔▁▁▁▁▔▔'],
+    ['CS',  '#ff3b5c','▔▔▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▔▔▔▔▔▔▔▔'],
+  ];
+  c.innerHTML=`
+  <div style="padding:14px;height:100%;display:flex;gap:14px;overflow:hidden">
+    <div style="flex:1;display:flex;flex-direction:column;gap:10px;overflow:hidden">
+      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+        <div class="section-title" style="margin-bottom:0"><div class="section-accent"></div><div class="section-lbl">Protocol Analyzer</div></div>
+        <div style="flex:1"></div>
+        <select style="padding:5px 8px;font-size:10px;border-radius:var(--r-md)"><option>SPI</option><option>I²C</option><option>UART</option><option>JTAG</option></select>
+        <select style="padding:5px 8px;font-size:10px;border-radius:var(--r-md)"><option>10 MHz</option><option selected>4 MHz</option><option>1 MHz</option></select>
+        ${S.capturingPA?`<div class="status-dot" style="background:var(--red)"></div>`:''}
+        <button class="btn btn-sm ${S.capturingPA?'btn-red':'btn-primary'}" onclick="S.capturingPA=!S.capturingPA;addLog(S.capturingPA?'info':'ok',S.capturingPA?'Protocol capture started':'Capture stopped');renderAnalyzer(document.getElementById('view-area'))">
+          ${S.capturingPA?'⏹ Stop':'⏺ Capture'}
+        </button>
+        <button class="btn btn-ghost btn-sm">↓ Export</button>
+      </div>
+
+      <div class="panel" style="flex-shrink:0">
+        <div class="panel-head"><div class="panel-dot" style="background:var(--phosphor)"></div>SIGNAL TIMING DIAGRAM</div>
+        <div class="panel-body">
+          ${sigs.map(([name,col,wave])=>`
+            <div class="sig-row">
+              <span class="sig-name" style="color:${col}">${name}</span>
+              <span class="sig-wave" style="color:${col}">${wave}</span>
+            </div>`).join('')}
+          <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:9px;color:var(--text-3);margin-top:4px;padding:0 36px">
+            <span>0μs</span><span>100ns</span><span>200ns</span><span>300ns</span><span>400ns</span><span>500ns</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="flex:1;overflow-y:auto;border:1px solid var(--border-dim);border-radius:var(--r-lg)">
+        <table class="pa-table" style="width:100%;border-collapse:collapse;font-family:var(--font-mono);font-size:11px">
+          <thead><tr>${['#','Time','Dir','Proto','Command','TX Data','RX Data','Status','μs'].map(h=>`<th class="pa-table th">${h}</th>`).join('')}</tr></thead>
+          <tbody>
+            ${PA_TRANSACTIONS.map((t,i)=>`
+              <tr class="pa-table ${S.paSelected===t.id?'sel':''}" onclick="selectPA(${t.id})" style="background:${S.paSelected===t.id?'var(--phos-glow)':i%2===0?'var(--bg-surface)':'var(--bg-base)'}">
+                <td style="padding:6px 9px;color:var(--text-3)">${t.id}</td>
+                <td style="padding:6px 9px;color:var(--text-3)">${t.t}</td>
+                <td style="padding:6px 9px">${fmtBadge(t.dir,t.dir==='TX'?'var(--cyan)':'var(--amber)')}</td>
+                <td style="padding:6px 9px">${fmtProto(t.proto)}</td>
+                <td style="padding:6px 9px;color:var(--phosphor);font-weight:600">${t.cmd}</td>
+                <td style="padding:6px 9px;color:var(--text-1)">${t.tx}</td>
+                <td style="padding:6px 9px;color:var(--purple)">${t.rx}</td>
+                <td style="padding:6px 9px">${fmtBadge(t.status,t.status==='OK'?'var(--phosphor)':t.status==='BUSY'?'var(--amber)':'var(--red)')}</td>
+                <td style="padding:6px 9px;color:var(--text-3)">${t.us}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div style="width:220px;flex-shrink:0;display:flex;flex-direction:column;gap:10px;overflow-y:auto">
+      ${S.paSelected?`
+        <div class="panel">
+          <div class="panel-head"><div class="panel-dot" style="background:var(--cyan)"></div>TRANSACTION DETAIL</div>
+          <div class="panel-body">
+            ${(()=>{
+              const t=PA_TRANSACTIONS.find(x=>x.id===S.paSelected);
+              if(!t)return '';
+              return Object.entries(t).map(([k,v])=>`
+                <div style="margin-bottom:6px">
+                  <div style="color:var(--text-3);font-size:9px;text-transform:uppercase;letter-spacing:.08em">${k}</div>
+                  <div style="color:var(--text-1);margin-top:1px;word-break:break-all;font-family:var(--font-mono);font-size:11px">${v}</div>
+                </div>`).join('');
+            })()}
+          </div>
+        </div>`:''}
+
+      <div class="panel">
+        <div class="panel-head"><div class="panel-dot" style="background:var(--amber)"></div>DECODE SETTINGS</div>
+        <div class="panel-body">
+          <div class="field"><label class="field-lbl">Protocol</label>
+            <select class="field-input"><option>SPI Mode 0</option><option>SPI Mode 3</option></select>
+          </div>
+          <div class="field"><label class="field-lbl">Clock Speed</label>
+            <select class="field-input"><option>40 MHz</option><option selected>4 MHz</option><option>1 MHz</option></select>
+          </div>
+          <div class="field"><label class="field-lbl">Bit Order</label>
+            <select class="field-input"><option selected>MSB First</option><option>LSB First</option></select>
+          </div>
+          <div class="toggle-row"><span class="toggle-lbl">Show raw bytes</span><div class="tog on" onclick="this.classList.toggle('on')"><div class="tog-thumb"></div></div></div>
+          <div class="toggle-row"><span class="toggle-lbl">Decode flash cmds</span><div class="tog on" onclick="this.classList.toggle('on')"><div class="tog-thumb"></div></div></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><div class="panel-dot" style="background:var(--phosphor)"></div>CAPTURE STATS</div>
+        <div class="panel-body">
+          ${[['Transactions','9'],['TX Bytes','32'],['RX Bytes','28'],['Errors','0'],['Duration','120 μs'],['Throughput','~3.5 MB/s']].map(([k,v])=>`
+            <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:10px;border-bottom:1px solid var(--border-dim);padding-bottom:3px;margin-bottom:3px">
+              <span style="color:var(--text-3)">${k}</span><span style="color:var(--phosphor)">${v}</span>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+function selectPA(id){S.paSelected=S.paSelected===id?null:id;renderAnalyzer(document.getElementById('view-area'));}
+
+// ── FIRMWARE MANAGER ──────────────────────────────────────────────────────────
+function renderFirmware(c){
+  const releases=[
+    {v:'2.0.2',date:'2025-03-18',changes:['Fix AVR HV timing (PIO precision)','Add QSPI support via PIO','Improve INA219 overcurrent detection','New: Parallel NAND x16 mode'],current:false},
+    {v:'2.0.1',date:'2025-03-01',changes:['Current firmware — stable'],current:true},
+    {v:'1.9.0',date:'2025-01-20',changes:['Added STM8 SWIM protocol','WiFi AP mode improvements'],current:false},
+  ];
+  c.innerHTML=`
+  <div class="view-wrap">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <div class="panel">
+        <div class="panel-head"><div class="panel-dot" style="background:var(--phosphor)"></div>ESP32-S3 FIRMWARE</div>
+        <div class="panel-body">
+          <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px">
+            ${[['Current','UniLab-ESP32-FW v2.0.1'],['Built','2025-03-01'],['Core','ESP-IDF v5.3.1'],['WiFi','802.11b/g/n 2.4GHz'],['Flash','8MB / 8MB'],['PSRAM','8MB QSPI']].map(([k,v])=>`
+              <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:11px;border-bottom:1px solid var(--border-dim);padding-bottom:3px">
+                <span style="color:var(--text-3)">${k}</span><span style="color:var(--phosphor)">${v}</span>
+              </div>`).join('')}
+          </div>
+          <div id="esp32ProgWrap">
+            <div style="color:var(--phosphor);font-family:var(--font-mono);font-size:11px;margin-bottom:8px">✓ Update available: v2.0.2</div>
+            <button class="btn btn-amber btn-full btn-sm" onclick="startFwUpdate('esp32')">↑ Flash v2.0.2 to ESP32-S3</button>
+            <div style="font-family:var(--font-mono);font-size:9px;color:var(--text-3);margin-top:5px">WiFi OTA · Device stays connected during update</div>
+          </div>
+          <div id="esp32ProgBar" style="display:none;margin-top:8px">
+            <div style="font-family:var(--font-mono);font-size:11px;color:var(--amber);margin-bottom:6px">Flashing ESP32-S3…</div>
+            <div class="progress-track"><div class="progress-fill animated" id="esp32Fill" style="width:0%;background:var(--amber)"></div></div>
+            <div style="font-family:var(--font-mono);font-size:10px;color:var(--text-3);margin-top:4px" id="esp32Pct">0%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><div class="panel-dot" style="background:var(--cyan)"></div>RP2350B FIRMWARE</div>
+        <div class="panel-body">
+          <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px">
+            ${[['Current','UniLab-RP2350-FW v2.0.1'],['Built','2025-03-01'],['Core','pico-sdk v2.1.0'],['PIO','12 state machines'],['DMA','12 channels'],['USB PHY','USB 1.1 CDC']].map(([k,v])=>`
+              <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:11px;border-bottom:1px solid var(--border-dim);padding-bottom:3px">
+                <span style="color:var(--text-3)">${k}</span><span style="color:var(--cyan)">${v}</span>
+              </div>`).join('')}
+          </div>
+          <div id="rp2350ProgWrap">
+            <div style="color:var(--phosphor);font-family:var(--font-mono);font-size:11px;margin-bottom:8px">✓ Update available: v2.0.2</div>
+            <button class="btn btn-cyan btn-full btn-sm" onclick="startFwUpdate('rp2350')">↑ Flash v2.0.2 to RP2350B</button>
+            <div style="font-family:var(--font-mono);font-size:9px;color:var(--text-3);margin-top:5px">IPC OTA via ESP32-S3 bridge · ~10s · PIO engines reset</div>
+          </div>
+          <div id="rp2350ProgBar" style="display:none;margin-top:8px">
+            <div style="font-family:var(--font-mono);font-size:11px;color:var(--cyan);margin-bottom:6px">Flashing RP2350B via IPC…</div>
+            <div class="progress-track"><div class="progress-fill animated" id="rp2350Fill" style="width:0%;background:var(--cyan)"></div></div>
+            <div style="font-family:var(--font-mono);font-size:10px;color:var(--text-3);margin-top:4px" id="rp2350Pct">0%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><div class="panel-dot" style="background:var(--amber)"></div>RELEASE HISTORY</div>
+      <div class="panel-body" style="display:flex;flex-direction:column;gap:8px">
+        ${releases.map(r=>`
+          <div class="fw-card ${r.current?'current':''}">
+            <div style="display:flex;gap:8px;align-items:center;margin-bottom:5px">
+              <span class="fw-v">v${r.v}</span>
+              <span class="fw-date">${r.date}</span>
+              ${r.current?fmtBadge('Current','var(--phosphor)'):''}
+            </div>
+            <div style="display:flex;flex-direction:column;gap:2px">
+              ${r.changes.map(ch=>`<span style="font-family:var(--font-mono);font-size:10px;color:var(--text-2)">• ${ch}</span>`).join('')}
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><div class="panel-dot" style="background:var(--phosphor)"></div>CORE OS — PLUGIN ARCHITECTURE</div>
+      <div class="panel-body" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+        ${[
+          ['Plugin Registry','MOD_REGISTER() macro · linker section','var(--phosphor)'],
+          ['Event Bus','pub/sub · ISR-safe · cross-CPU EVT','var(--cyan)'],
+          ['HAL Abstraction','GPIO/SPI/ADC/PIO · CPU agnostic','var(--amber)'],
+          ['IPC Bridge','SPI 40MHz DMA · ESP32↔RP2350','var(--purple)'],
+        ].map(([t,d,col])=>`
+          <div style="background:var(--bg-void);border:1px solid ${col}22;border-radius:var(--r-md);padding:10px">
+            <div style="font-family:var(--font-mono);font-size:11px;font-weight:600;color:${col};margin-bottom:4px">${t}</div>
+            <div style="font-family:var(--font-mono);font-size:9px;color:var(--text-3);line-height:1.6">${d}</div>
+          </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+function startFwUpdate(target){
+  const wrap=document.getElementById(`${target}ProgWrap`);
+  const bar=document.getElementById(`${target}ProgBar`);
+  const fill=document.getElementById(`${target}Fill`);
+  const pct=document.getElementById(`${target}Pct`);
+  if(wrap)wrap.style.display='none';
+  if(bar)bar.style.display='block';
+  addLog('info',`Starting OTA flash for ${target.toUpperCase()}…`);
+  let p=0;
+  const t=setInterval(()=>{
+    p+=Math.random()*4+1;if(p>=100)p=100;
+    if(fill)fill.style.width=p+'%';
+    if(pct)pct.textContent=p.toFixed(0)+'%';
+    if(p>=100){clearInterval(t);addLog('ok',`${target.toUpperCase()} firmware v2.0.2 — flashed successfully`);
+      if(bar)bar.innerHTML=`<div style="color:var(--phosphor);font-family:var(--font-mono);font-size:11px">✓ ${target.toUpperCase()} updated to v2.0.2</div>`;}
+  },80);
+}
+
+// ── SETTINGS ──────────────────────────────────────────────────────────────────
+function renderSettings(c){
+  c.innerHTML=`
+  <div class="view-wrap">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <div class="panel">
+        <div class="panel-head"><div class="panel-dot" style="background:var(--phosphor)"></div>SPI CONFIGURATION</div>
+        <div class="panel-body">
+          <div style="font-family:var(--font-mono);font-size:11px;color:var(--text-2);margin-bottom:6px">SPI Clock Speed</div>
+          <input type="range" class="slider-range" min="1" max="40" value="${S.spiSpeed}" id="spiSlider" oninput="S.spiSpeed=this.value;document.getElementById('spiVal').textContent=this.value">
+          <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:10px;color:var(--text-3);margin-top:3px"><span>1 MHz</span><span style="color:var(--phosphor)" id="spiVal">${S.spiSpeed} MHz</span><span>40 MHz</span></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px">
+            ${[['Mode','CPOL=0 CPHA=0'],['Bit Order','MSB First'],['CS Polarity','Active Low'],['Duplex','Full']].map(([k,v])=>`
+              <div style="background:var(--bg-void);padding:7px 9px;border-radius:var(--r-md);border:1px solid var(--border-dim)">
+                <div style="font-size:9px;color:var(--text-3);font-family:var(--font-mono)">${k}</div>
+                <div style="font-size:11px;color:var(--phosphor);font-family:var(--font-mono);margin-top:2px">${v}</div>
+              </div>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div class="panel-dot" style="background:var(--cyan)"></div>I²C CONFIGURATION</div>
+        <div class="panel-body">
+          <div style="font-family:var(--font-mono);font-size:11px;color:var(--text-2);margin-bottom:6px">I²C Speed</div>
+          <input type="range" class="slider-range" min="10" max="1000" value="${S.i2cSpeed}" oninput="S.i2cSpeed=this.value;document.getElementById('i2cVal').textContent=this.value" style="accent-color:var(--cyan)">
+          <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:10px;color:var(--text-3);margin-top:3px"><span>10 KHz</span><span style="color:var(--cyan)" id="i2cVal">${S.i2cSpeed} KHz</span><span>1000 KHz</span></div>
+          <div class="toggle-row mt12"><span class="toggle-lbl">I²C stretch support</span><div class="tog on" onclick="this.classList.toggle('on')"><div class="tog-thumb"></div></div></div>
+          <div class="toggle-row"><span class="toggle-lbl">Auto address scan</span><div class="tog on" onclick="this.classList.toggle('on')"><div class="tog-thumb"></div></div></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div class="panel-dot" style="background:var(--amber)"></div>JTAG / SWD CONFIGURATION</div>
+        <div class="panel-body">
+          <div style="font-family:var(--font-mono);font-size:11px;color:var(--text-2);margin-bottom:6px">JTAG Clock Speed</div>
+          <input type="range" class="slider-range" min="1" max="20" value="${S.jtagSpeed}" oninput="S.jtagSpeed=this.value;document.getElementById('jtagVal').textContent=this.value" style="accent-color:var(--amber)">
+          <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:10px;color:var(--text-3);margin-top:3px"><span>1 MHz</span><span style="color:var(--amber)" id="jtagVal">${S.jtagSpeed} MHz</span><span>20 MHz</span></div>
+          <div class="field mt12"><label class="field-lbl">IR Length</label><input class="field-input" value="4"></div>
+          <div class="toggle-row"><span class="toggle-lbl">Adaptive clocking</span><div class="tog on" onclick="this.classList.toggle('on')"><div class="tog-thumb"></div></div></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div class="panel-dot" style="background:var(--red)"></div>POWER & VOLTAGE</div>
+        <div class="panel-body">
+          <div style="font-family:var(--font-mono);font-size:11px;color:var(--text-2);margin-bottom:6px">Target Vcc DAC (MCP4728 + adj.LDO)</div>
+          <input type="range" class="slider-range" min="12" max="55" value="${Math.round(S.vcc*10)}" oninput="updateVcc(this.value)" style="accent-color:var(--red)">
+          <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:10px;color:var(--text-3);margin-top:3px"><span>1.2V</span><span style="color:var(--red)" id="vccDispVal">${S.vcc.toFixed(2)}V</span><span>5.5V</span></div>
+          <div style="margin-top:10px;padding:7px 9px;background:rgba(255,179,71,.08);border:1px solid rgba(255,179,71,.25);border-radius:var(--r-md)">
+            <span style="font-family:var(--font-mono);font-size:9px;color:var(--amber)">⚠ INA219 limit: 200mA. Exceeding triggers auto-shutoff at 50μs.</span>
+          </div>
+          <div class="toggle-row mt8"><span class="toggle-lbl">Vcc OFF after op completes</span><div class="tog on" onclick="this.classList.toggle('on')"><div class="tog-thumb"></div></div></div>
+          <div class="toggle-row"><span class="toggle-lbl">Vpp boost (MT3608)</span><div class="tog ${S.vppEnabled?'on':''}" onclick="this.classList.toggle('on');toggleVpp()"><div class="tog-thumb"></div></div></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div class="panel-dot" style="background:var(--phosphor)"></div>WiFi / NETWORK</div>
+        <div class="panel-body">
+          ${[['Mode','WiFi AP (192.168.4.1)'],['SSID','UniLab-Pro-01'],['WebSocket','ws://192.168.4.1:81'],['HTTP API','http://192.168.4.1/api/v1'],['DNS','captive portal'],['Auth','WPA2-PSK']].map(([k,v])=>`
+            <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:11px;border-bottom:1px solid var(--border-dim);padding-bottom:3px;margin-bottom:3px">
+              <span style="color:var(--text-3)">${k}</span><span style="color:var(--cyan)">${v}</span>
+            </div>`).join('')}
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div class="panel-dot" style="background:var(--purple)"></div>STANDALONE MODE</div>
+        <div class="panel-body">
+          ${[['SD Card','Not inserted'],['Chip DB on SD','/chips/*.json'],['Dump path','/dumps/'],['Log path','/logs/'],['Config','/unilab.cfg']].map(([k,v])=>`
+            <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:11px;border-bottom:1px solid var(--border-dim);padding-bottom:3px;margin-bottom:3px">
+              <span style="color:var(--text-3)">${k}</span><span style="color:var(--purple)">${v}</span>
+            </div>`).join('')}
+          <div class="toggle-row mt8"><span class="toggle-lbl">Enable standalone mode</span><div class="tog" onclick="this.classList.toggle('on')"><div class="tog-thumb"></div></div></div>
+          <div class="toggle-row"><span class="toggle-lbl">Auto-program from SD on boot</span><div class="tog" onclick="this.classList.toggle('on')"><div class="tog-thumb"></div></div></div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-primary btn-sm" onclick="addLog('ok','Settings saved to NVS')">Save All Settings</button>
+      <button class="btn btn-ghost btn-sm">Reset Defaults</button>
+      <button class="btn btn-cyan btn-sm" style="margin-left:auto" onclick="switchView('firmware')">↑ Firmware Manager</button>
+    </div>
+  </div>`;
+}
+
+// ── RESIZE HANDLER ────────────────────────────────────────────────────────────
+window.addEventListener('resize',()=>{
+  if(S.view==='osc')drawOsc();
+  else if(S.view==='gen')drawGen();
+});
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+switchView('dashboard');
+</script>
 </body>
 </html>

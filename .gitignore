@@ -55,3 +55,6 @@ tools/
 # Documentation builds
 docs/_build/
 site/
+
+# UniLab-Pro reference files (archived web UI designs)
+UniLab-Pro/

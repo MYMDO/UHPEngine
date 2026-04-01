@@ -1,7 +1,7 @@
-# UHPEngine Technical Specification
+# UniLab Pro Technical Specification
 
-**Version:** 1.0.0  
-**Last Updated:** 2026-03-31
+**Version:** 2.0  
+**Last Updated:** 2026-04-01
 
 ---
 
@@ -16,20 +16,22 @@
 7. [Command Protocol](#command-protocol)
 8. [Safety System](#safety-system)
 9. [Protocol Handlers](#protocol-handlers)
-10. [Memory Map](#memory-map)
-11. [Boot Sequence](#boot-sequence)
-12. [Recovery Modes](#recovery-modes)
-13. [Chip Database](#chip-database)
+10. [Web UI](#web-ui)
+11. [Memory Map](#memory-map)
+12. [Boot Sequence](#boot-sequence)
+13. [Recovery Modes](#recovery-modes)
+14. [Chip Database](#chip-database)
 
 ---
 
 ## Overview
 
-UHPEngine (Universal Hardware Programmer Engine) is an open-source hardware programmer designed with:
+UniLab Pro (formerly UHPEngine) is a universal open-source instrument platform designed with:
 
-- **Maximum Versatility**: Support for SPI, I2C, JTAG, SWD, UART, and 1-Wire
-- **Maximum Safety**: Hardware protection, pre-op checks, real-time monitoring
-- **Maximum Accessibility**: Web UI, CLI, Python API, WiFi connectivity
+- **Maximum Versatility**: Support for 12+ protocols including SPI, I²C, JTAG, SWD, UART, 1-Wire, MicroWire, ISP, ICSP, Parallel NOR/NAND, TPI, SWIM
+- **Maximum Safety**: Hardware protection via INA219, pre-op checks, real-time monitoring, 50μs overcurrent trip
+- **Maximum Accessibility**: Web UI via WiFi AP (no drivers), CLI, Python API
+- **Built-in Instruments**: Logic Analyzer (500 MSPS), Oscilloscope (100 MSPS), Signal Generator (25 MHz), Protocol Analyzer
 
 ---
 
@@ -39,20 +41,21 @@ UHPEngine (Universal Hardware Programmer Engine) is an open-source hardware prog
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│                         UHPEngine Board                          │
+│                       UniLab Pro Board                            │
 │                                                                  │
 │  ┌──────────────┐         ┌──────────────┐                     │
-│  │   ESP32-S3   │ 8-bit   │   RP2350A    │                     │
+│  │   ESP32-S3   │  SPI    │   RP2350B    │                     │
 │  │   (Master)   │◄───────►│(PIO Engine)  │                     │
-│  │              │ Parallel │              │                     │
-│  │ • WiFi       │  Bus    │ • 12 PIO SMs │                     │
-│  │ • Web Server │ 20-40MHz│ • Real-time  │                     │
-│  │ • Safety     │         │   Protocol   │                     │
+│  │              │ 40MHz   │              │                     │
+│  │ • WiFi AP    │  DMA    │ • 12 PIO SMs │                     │
+│  │ • Web Server │         │ • DMA×12     │                     │
+│  │ • Safety     │         │ • Real-time  │                     │
+│  │ • Protocols  │         │   Protocol    │                     │
 │  └──────┬───────┘         └──────┬───────┘                     │
-│         │                          │                              │
-│         │ USB-C                    │ USB-C                        │
-│         ▼                          ▼                              │
-│   [Device Mode]            [Picoprobe Mode]                      │
+│         │                        │                              │
+│         │ USB-C                  │ USB-C                        │
+│         ▼                        ▼                              │
+│   [Device Mode]          [Picoprobe Mode]                      │
 │                                                                  │
 │  ┌───────────────────────────────────────────────────────────┐  │
 │  │                    Pin Matrix (16 pins)                     │  │
@@ -63,9 +66,10 @@ UHPEngine (Universal Hardware Programmer Engine) is an open-source hardware prog
 │  └───────────────────────────────────────────────────────────┘  │
 │                            │                                     │
 │  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐            │
-│  │  MC34063    │  │  MC34063    │  │   INA219    │            │
-│  │  VCC Power  │  │  VPP Gen    │  │  Current    │            │
-│  │  1.2-5.0V   │  │  12V        │  │  Monitor    │            │
+│  │  MCP4728    │  │  MT3608     │  │   INA219    │            │
+│  │  + LDO      │  │  + Charge   │  │  Current    │            │
+│  │  VCC 1.2-5.5V│  │  Pump VPP   │  │  Monitor    │            │
+│  │             │  │  5-14V      │  │  ±200mA     │            │
 │  └─────────────┘  └─────────────┘  └─────────────┘            │
 └─────────────────────────────────────────────────────────────────┘
 ```
@@ -74,13 +78,12 @@ UHPEngine (Universal Hardware Programmer Engine) is an open-source hardware prog
 
 | Component | Part Number | Quantity | Purpose |
 |-----------|-------------|----------|---------|
-| Master MCU | ESP32-S3-WROOM-1U | 1 | Web server, WiFi, safety, protocols |
-| PIO Engine | RP2350A | 1 | Real-time pin control, PIO state machines |
+| Master MCU | ESP32-S3-WROOM-1U | 1 | Web server, WiFi AP, safety, protocols |
+| PIO Engine | RP2350B | 1 | Real-time pin control, 12 PIO state machines |
 | Level Shifter | TXS0108E | 2 | Bidirectional 1.4V-5.5V level translation |
-| VCC Regulator | MC34063 | 1 | Programmable VCC (1.2V-5.0V) |
-| VPP Generator | MC34063 + Charge Pump | 1 | 12V for EPROM |
+| VCC Regulator | MCP4728 + adj. LDO | 1 | Programmable VCC (1.2V-5.5V) |
+| VPP Generator | MT3608 + Charge Pump | 1 | 5-14V for EPROM/flash programming |
 | Current Monitor | INA219 | 1 | Real-time current sensing (0.1Ω shunt) |
-| Voltage Supervisor | MCP1792 | 1 | OVP/UVP protection |
 
 ---
 
@@ -94,25 +97,28 @@ UHPEngine (Universal Hardware Programmer Engine) is an open-source hardware prog
 | **CPU** | Xtensa LX7 dual-core @ 240MHz |
 | **SRAM** | 512KB |
 | **Flash** | 8MB (external) |
-| **PSRAM** | 8MB (optional) |
-| **Connectivity** | WiFi 802.11 b/g/n, Bluetooth 5.0 |
-| **USB** | USB 2.0 OTG |
+| **PSRAM** | 8MB QSPI (optional) |
+| **Connectivity** | WiFi 802.11 b/g/n (AP mode), Bluetooth 5.0 |
+| **USB** | USB 2.0 OTG FS |
 | **GPIO** | 44 available |
 | **I2C** | 2 channels |
 | **SPI** | 4 channels |
 | **UART** | 3 channels |
 
-### RP2350A (PIO Engine)
+### RP2350B (PIO Engine)
 
 | Parameter | Value |
 |-----------|-------|
-| **Architecture** | Dual ARM Cortex-M33 + RISC-V |
+| **Architecture** | Dual ARM Cortex-M33 + RISC-V Hazard3 |
 | **Clock** | Up to 150MHz |
 | **PIO State Machines** | 12 (6 per PIO block) |
+| **DMA Channels** | 12 |
 | **SRAM** | 520KB |
 | **Flash** | QSPI up to 16MB |
-| **USB** | USB 1.1 device (with Picoprobe) |
+| **USB** | USB 1.1 PHY (CDC) |
 | **GPIO** | 48 (via GPIO matrix) |
+| **FPU** | Yes (M33 dual-precision) |
+| **TrustZone** | Yes |
 
 ---
 
@@ -126,10 +132,10 @@ Each of the 16 pins (JP1-JP16) can be independently configured as:
 |------|-------------|----------|
 | **HI-Z** | High impedance input | Disconnected/protected |
 | **VCC** | Programmable voltage output | Power target chip |
-| **VPP** | 12V programming voltage | EPROM, flash programming |
+| **VPP** | 5-14V programming voltage | EPROM, flash programming |
 | **GND** | Ground reference | Ground connections |
 | **DATA** | Bidirectional data | Via TXS0108E level shifter |
-| **PULL-UP** | Connected to VCC via 10K | I2C pull-ups, weak high |
+| **PULL-UP** | Connected to VCC via 10K | I²C pull-ups, weak high |
 | **PULL-DOWN** | Connected to GND via 10K | Weak ground |
 
 ### Pin Assignment (Default)
@@ -140,8 +146,8 @@ Each of the 16 pins (JP1-JP16) can be independently configured as:
 | JP2 | SPI: MOSI | Via TXS0108E |
 | JP3 | SPI: MISO | Via TXS0108E |
 | JP4 | SPI: SCK | Configurable |
-| JP5 | I2C: SDA | Via TXS0108E |
-| JP6 | I2C: SCL | Via TXS0108E |
+| JP5 | I²C: SDA | Via TXS0108E |
+| JP6 | I²C: SCL | Via TXS0108E |
 | JP7 | JTAG: TDI | Configurable |
 | JP8 | JTAG: TDO | Configurable |
 | JP9 | JTAG: TCK | Configurable |
@@ -160,7 +166,7 @@ typedef enum {
     PIN_MODE_DATA_IN      = 5,    // Input
     PIN_MODE_PULL_UP      = 6,    // 10K to VCC
     PIN_MODE_PULL_DOWN    = 7,    // 10K to GND
-} uhpe_pin_mode_t;
+} unilab_pin_mode_t;
 ```
 
 ---
@@ -171,19 +177,19 @@ typedef enum {
 
 | Parameter | Value |
 |-----------|-------|
-| **Voltage Range** | 1.2V - 5.0V |
-| **Max Current** | 500mA |
-| **Regulation** | MC34063 buck converter |
-| **Resolution** | 100mV |
-| **Accuracy** | ±5% |
+| **Voltage Range** | 1.2V - 5.5V |
+| **Max Current** | 200mA (INA219 limit) |
+| **Regulation** | MCP4728 DAC + adjustable LDO |
+| **Resolution** | 12-bit DAC (0.8mV steps) |
+| **Accuracy** | ±1% |
 
 ### VPP Generation
 
 | Parameter | Value |
 |-----------|-------|
-| **Voltage** | 12V ±5% |
+| **Voltage** | 5V - 14V (adjustable) |
 | **Max Current** | 30mA |
-| **Generation** | MC34063 boost + charge pump |
+| **Generation** | MT3608 boost + charge pump |
 | **Use** | EPROM programming, flash VPP |
 
 ### Voltage Presets
@@ -205,27 +211,19 @@ typedef enum {
 ```
 ESP32-S3                          RP2350
    │                                 │
-   │  D0 ───────────────────────── D0 │
-   │  D1 ───────────────────────── D1 │
-   │  D2 ───────────────────────── D2 │
-   │  D3 ───────────────────────── D3 │
-   │  D4 ───────────────────────── D4 │
-   │  D5 ───────────────────────── D5 │
-   │  D6 ───────────────────────── D6 │
-   │  D7 ───────────────────────── D7 │
+   │  MOSI ─────────────────────── MOSI │
+   │  MISO ─────────────────────── MISO │
+   │  SCK  ─────────────────────── SCK  │
+   │  CS   ─────────────────────── CS   │
    │                                 │
-   │  /WR ──────────────────────── /WR │
-   │  /RD ──────────────────────── /RD │
-   │  /CS ──────────────────────── /CS │
-   │  INT ──────────────────────── INT │
-   │  RST ──────────────────────── RST │
+   │  SPI 40MHz DMA bridge           │
 ```
 
 ### Bus Timing
 
 | Parameter | Min | Max | Unit |
 |-----------|-----|-----|------|
-| Clock Frequency | 20 | 40 | MHz |
+| Clock Frequency | 1 | 40 | MHz |
 | Setup Time (DS) | 5 | - | ns |
 | Hold Time (DH) | 3 | - | ns |
 | /CS Low to /WR | 10 | - | ns |
@@ -255,13 +253,13 @@ ESP32-S3                          RP2350
 typedef struct {
     uint8_t     cmd;        // Command opcode
     uint8_t     pin_start;  // Start pin index
-    uint8_t     pin_count;   // Number of pins
-    uint8_t     flags;       // Command flags
+    uint8_t     pin_count;  // Number of pins
+    uint8_t     flags;      // Command flags
     uint32_t    param1;     // Protocol-specific param 1
     uint32_t    param2;     // Protocol-specific param 2
-    uint32_t    length;      // Data length
-    uint32_t    address;     // Target address
-} uhpe_cmd_packet_t;
+    uint32_t    length;     // Data length
+    uint32_t    address;    // Target address
+} unilab_cmd_packet_t;
 ```
 
 ### Command Opcodes
@@ -272,7 +270,7 @@ typedef struct {
 | 0x01 | CMD_SET_PIN_MODE | Set pin mode(s) |
 | 0x02 | CMD_SET_ALL_PINS | Set all pins at once |
 | 0x10 | CMD_SPI_TRANSFER | SPI data transfer |
-| 0x11 | CMD_I2C_TRANSFER | I2C data transfer |
+| 0x11 | CMD_I2C_TRANSFER | I²C data transfer |
 | 0x12 | CMD_JTAG_SHIFT | JTAG shift operation |
 | 0x13 | CMD_SWD_TRANSFER | SWD transfer |
 | 0x14 | CMD_UART_TX | UART transmit |
@@ -289,13 +287,13 @@ typedef struct {
 
 ```c
 typedef struct {
-    uint8_t     status;        // Status code
-    uint8_t     flags;         // Response flags
-    uint16_t    reserved;       // Reserved
-    uint32_t    bytes_rcvd;     // Bytes received
-    uint32_t    timestamp;      // Timestamp
-    uint32_t    error_code;     // Error code if any
-} uhpe_rsp_packet_t;
+    uint8_t     status;     // Status code
+    uint8_t     flags;      // Response flags
+    uint16_t    reserved;   // Reserved
+    uint32_t    bytes_rcvd; // Bytes received
+    uint32_t    timestamp;  // Timestamp
+    uint32_t    error_code; // Error code if any
+} unilab_rsp_packet_t;
 ```
 
 ---
@@ -305,9 +303,9 @@ typedef struct {
 ### Protection Mechanisms
 
 1. **Overcurrent Protection**
-   - Hardware limit: 600mA
-   - Response time: <1µs
-   - Action: Immediate shutdown
+   - Hardware limit: 200mA (INA219)
+   - Response time: <50μs
+   - Action: Immediate VCC shutdown
 
 2. **Short Circuit Detection**
    - Pre-operation test on all pins
@@ -359,16 +357,16 @@ Operation Request
     └─────┬───────┘
      Yes  │  No
      ┌───┴───┐
-     ▼       ▼
-  Done   Shutdown
+      ▼       ▼
+   Done   Shutdown
 ```
 
 ### Safety Thresholds
 
 | Parameter | Warning | Critical | Action |
 |-----------|---------|----------|--------|
-| Current | >400mA | >500mA | Shutdown at >600mA |
-| VCC Voltage | <1.5V or >4.0V | <1.2V or >5.5V | Shutdown |
+| Current | >150mA | >180mA | Shutdown at >200mA |
+| VCC Voltage | <1.5V or >4.5V | <1.2V or >5.5V | Shutdown |
 | Temperature | >70°C | >85°C | Shutdown |
 | Short Circuit | - | Any | Immediate shutdown |
 
@@ -392,7 +390,7 @@ Operation Request
 - Read ID (JEDEC, unique ID)
 - Read status registers
 
-### I2C EEPROM Protocol
+### I²C EEPROM Protocol
 
 | Parameter | Value |
 |-----------|-------|
@@ -436,6 +434,54 @@ Operation Request
 
 ---
 
+## Web UI
+
+### Features
+
+The built-in web interface provides full control via browser:
+
+- **No drivers required** — connects via WiFi AP or USB CDC
+- **Real-time monitoring** — VCC, current, protocol status
+- **10 main views** with 3 dashboard sub-tabs
+
+### Views
+
+| View | Description |
+|------|-------------|
+| Dashboard | Platform info, auto-detection, competitor comparison |
+| Chip Database | Browse 4,847+ chips with filtering |
+| Operations | Read/write/erase/verify flash memory |
+| Hex Editor | View and edit memory contents |
+| Logic Analyzer | 16-channel, 500 MSPS, protocol decode |
+| Oscilloscope | 2-channel, 100 MSPS, FFT analysis |
+| Signal Generator | DDS, 12-bit DAC, 8 waveforms, 25 MHz |
+| Protocol Analyzer | Real-time protocol debugging |
+| Firmware Manager | Dual-target OTA updates |
+| Settings | Protocol configuration, WiFi, power |
+
+### Dashboard Sub-tabs
+
+1. **Platform Info**: System overview, ESP32-S3/RP2350B specs, modules
+2. **Detection & Protocols**: Auto-detect chip, protocol information
+3. **vs Competitors**: Hardware comparison table
+
+### Connection
+
+```
+WiFi AP Mode (Primary):
+  SSID: UniLab-Pro-01
+  Password: unilab2024
+  IP: 192.168.4.1
+  WebSocket: ws://192.168.4.1:81
+
+USB CDC Mode (Fallback):
+  Port: /dev/ttyACM0 (Linux/macOS)
+  Port: COMx (Windows)
+  Baud: 115200
+```
+
+---
+
 ## Memory Map
 
 ### ESP32-S3 Flash Layout
@@ -444,10 +490,10 @@ Operation Request
 |--------|------|---------|
 | 0x00000 | 48KB | Bootloader |
 | 0x0C000 | 4KB | Partition table |
-| 0x0D000 | 4KB | NVS |
+| 0x0D000 | 4KB | NVS (chip DB) |
 | 0x0E000 | 4KB | Phy init data |
 | 0x10000 | 1MB | App partition |
-| 0x110000 | - | SPIFFS (chip DB) |
+| 0x110000 | - | SPIFFS (logs, dumps) |
 
 ### RP2350 Flash Layout
 
@@ -457,7 +503,7 @@ Operation Request
 | 0x10040000 | 128KB | Flash main |
 | 0x20000000 | 520KB | SRAM |
 
-### Parallel Bus Shared Memory
+### SPI Bridge Shared Memory
 
 | Address | Size | Description |
 |---------|------|-------------|
@@ -489,10 +535,11 @@ Operation Request
    │   ├── GPIO
    │   ├── I2C (INA219)
    │   ├── SPI (internal flash)
-   │   └── Parallel bus
+   │   └── SPI bridge to RP2350
    ├── Initialize safety system
    ├── Initialize web server
-   ├── Initialize WiFi
+   ├── Initialize WiFi AP
+   ├── Initialize chip database
    ├── Wait for RP2350
    └── Ready
 ```
@@ -509,7 +556,7 @@ Operation Request
    ├── Initialize PIO
    ├── Initialize GPIO
    ├── Initialize USB (Picoprobe)
-   ├── Initialize parallel bus
+   ├── Initialize SPI bridge
    └── Wait for commands
 ```
 
@@ -522,11 +569,11 @@ ESP32                           RP2350
   │                                │
   │◄─── Ready (GPIO) ─────────────│
   │                                │
-  │─── Parallel bus init ─────────►│
+  │─── SPI bridge init ───────────►│
   │                                │
   │◄─── Status OK ────────────────│
   │                                │
-  │   Parallel bus operational     │
+  │   SPI bridge operational        │
 ```
 
 ---
@@ -568,21 +615,21 @@ ESP32                           RP2350
 {
   "chips": [
     {
-      "id": "w25q128",
-      "name": "Winbond W25Q128",
+      "id": 1,
+      "name": "W25Q128JV",
       "manufacturer": "Winbond",
-      "type": "spi_flash",
+      "type": "SPI Flash",
       "jedec_id": "EF4018",
       "size_bytes": 16777216,
       "page_size": 256,
       "sector_size": 4096,
-      "block_size": 65536,
       "vcc_min_mv": 2700,
       "vcc_max_mv": 3600,
       "vpp_mv": 0,
       "max_freq_mhz": 133,
-      "protocol": "spi",
-      "notes": "Common 16MB SPI flash"
+      "protocol": "SPI",
+      "package": "SOP8",
+      "operations": ["read", "write", "erase", "verify", "otp"]
     }
   ]
 }
@@ -591,9 +638,9 @@ ESP32                           RP2350
 ### Auto-Detection Flow
 
 ```
-1. Apply target voltage
+1. Apply target voltage (via MCP4728)
 2. Read JEDEC ID (SPI: 9F command)
-3. Match against database
+3. Match against database (4,847 entries)
 4. If match:
    ├── Configure protocol
    ├── Read unique ID if supported
@@ -609,6 +656,7 @@ ESP32                           RP2350
 | Version | Date | Changes |
 |---------|------|---------|
 | 1.0.0 | 2026-03-31 | Initial specification |
+| 2.0 | 2026-04-01 | UniLab Pro rebrand, web UI v2.1, 4,847 chip entries |
 
 ---
 
@@ -618,4 +666,5 @@ ESP32                           RP2350
 - [RP2350 Datasheet](https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf)
 - [TXS0108E Datasheet](https://www.ti.com/lit/ds/symlink/txs0108e.pdf)
 - [INA219 Datasheet](https://www.ti.com/lit/ds/symlink/ina219.pdf)
-- [MC34063 Datasheet](https://www.onsemi.com/pdf/datasheet/mc34063a-d.pdf)
+- [MCP4728 Datasheet](https://ww1.microchip.com/downloads/en/DeviceDoc/22187E.pdf)
+- [MT3608 Datasheet](https://www.monolithicpower.com/document/technotes/mt3608.pdf)
